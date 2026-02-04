@@ -1,22 +1,34 @@
 # Interlay Module System
 
-txt ↔ IR0 toolchain for Mount & Blade module system.
+A high-performance toolchain for Mount & Blade modding that bridge the gap between legacy `.txt` files and modern development workflows using **JSON (IR0)** and **Python**.
 
-## Usage
+## 📖 Documentation
+For a detailed guide on setting up your project, writing scripts, and managing multiple projects, see the [Interlay Guide](INTERLAY_GUIDE.md).
 
-```bash
-# Decompile scripts.txt to JSON IR0
-python -m src.decompiler.scripts input/scripts.txt output/scripts.ir0.json
+## 🚀 Quick Start
 
-# Compile IR0 back to txt
-python -m src.compiler.scripts output/scripts.ir0.json output/scripts.txt
-```
+1. **Decompile** your module folder to JSON:
+   ```powershell
+   python -m src.decompiler.scripts projects/MyMod/input/ projects/MyMod/ir0/ir0.json
+   ```
 
-## Project Structure
+2. **Transpile** to Python:
+   ```powershell
+   python -m src.transpiler.scripts projects/MyMod/ir0/ir0.json projects/MyMod/src/
+   ```
 
-```
-src/
-├── ir0/           # IR0 types + I/O
-├── decompiler/    # txt → IR0
-└── compiler/      # IR0 → txt
-```
+3. **Compile** JSON back to `scripts.txt`:
+   ```powershell
+   python -m src.compiler.scripts projects/MyMod/ir0/ir0.json projects/MyMod/output/scripts.txt
+   ```
+
+## 🛠 Project Structure
+- `src/ir0/`: Core IR0 types and I/O.
+- `src/decompiler/`: `.txt` → `IR0`.
+- `src/compiler/`: `IR0` → `.txt`.
+- `src/transpiler/`: `IR0` → `Python`.
+- `src/interlay/`: Runtime library for Python modding logic.
+
+---
+> [!NOTE]
+> A GUI interface is currently in development to streamline the development process!
