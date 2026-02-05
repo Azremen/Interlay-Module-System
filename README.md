@@ -1,39 +1,48 @@
 # Interlay Module System
 
-A high-performance toolchain for Mount & Blade modding that bridge the gap between legacy `.txt` files and modern development workflows using **JSON (IR0)** and **Python**.
+A high-performance toolchain for Mount & Blade modding that bridges the gap between legacy `.txt` files and modern development workflows using **JSON (IR0)** and **Python**.
 
 ## 📖 Documentation
-For a detailed guide on setting up your project, writing scripts, and managing multiple projects, see the [Interlay Guide](INTERLAY_GUIDE.md).
 
-## 🚀 Quick Start
+For a detailed guide on using the GUI, writing scripts, and managing projects, see the [Interlay Guide](INTERLAY_GUIDE.md).
 
-1. **Decompile** your module folder to JSON:
-   ```powershell
-   python -m src.decompiler.scripts projects/MyMod/input/ projects/MyMod/ir0/ir0.json
-   ```
+## 🖥️ Quick Start (GUI)
 
-2. **Transpile** to Python:
-   ```powershell
-   python -m src.transpiler.scripts projects/MyMod/ir0/ir0.json projects/MyMod/src/
-   ```
+The easiest way to use Interlay is through the **GUI application**:
 
-3. **Compile** Python Scripts to IR0:
-   ```powershell
-   python -m src.compiler.scripts_py projects/MyMod/src/scripts projects/MyMod/ir0/compiled_ir0.json
-   ```
+```powershell
+python -m src.gui.app
+```
 
-4. **Build** game `scripts.txt`:
-   ```powershell
-   python -m src.compiler.scripts projects/MyMod/ir0/compiled_ir0.json projects/MyMod/output/scripts.txt
-   ```
+### GUI Features
+- **Create Project** from IR0 JSON or TXT files
+- **Transpile** IR0 → Python
+- **Compile** Python → IR0
+- **Build** IR0 → scripts.txt
+- **One-click Compile + Build**
 
-## 🛠 Project Structure
-- `src/ir0/`: Core IR0 types and I/O.
-- `src/decompiler/`: `.txt` → `IR0`.
-- `src/compiler/`: `IR0` → `.txt`.
-- `src/transpiler/`: `IR0` → `Python`.
-- `src/interlay/`: Runtime library for Python modding logic.
+## 🛠️ Project Structure
 
----
-> [!NOTE]
-> A GUI interface is currently in development to streamline the development process!
+```text
+/MyModProject
+  /input/     # (Optional) Original TXT files
+  /ir0/       # Intermediate JSON
+  /src/       # Python scripts + runtime
+  /output/    # Final scripts.txt
+```
+
+## 🔧 CLI Commands (Advanced)
+
+```powershell
+# Decompile TXT → IR0
+python -m src.decompiler.scripts <input.txt> <output.json>
+
+# Transpile IR0 → Python
+python -m src.transpiler.scripts <ir0.json> <output_dir/>
+
+# Compile Python → IR0
+python -m src.compiler.scripts_py <scripts_folder> <output_ir0.json>
+
+# Build IR0 → TXT
+python -m src.compiler.scripts <ir0.json> <output.txt>
+```

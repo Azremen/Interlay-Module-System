@@ -4,75 +4,66 @@ Welcome to the **Interlay Module System**, a modern toolchain for Mount & Blade 
 
 ---
 
-## 🚀 Getting Started
+## 🖥️ GUI Application
 
-### 1. Repository Structure
-The Interlay system is designed to act as a bridge between the game's `.txt` files and modern programming tools.
-- `src/decompiler/`: Converts game `scripts.txt` into **IR0** (JSON).
-- `src/transpiler/`: Converts **IR0** into readable **Python classes**.
-- `src/compiler/`: Converts **IR0** back into game-ready `scripts.txt`.
-- `src/interlay/`: The runtime library providing Python syntax support (`ops`, `vars`, `refs`).
+The easiest way to use Interlay is through the **GUI application**. It handles all toolchain steps for you with simple button clicks.
 
-### 2. Setting Up Your First Project
-To create a new project, follow these steps:
+### Launching the GUI
 
-1. **Clone the Toolchain**: Clone this repository to your local machine.
-2. **Setup Project Folders**: Create a folder for your mod (e.g., `projects/MyMod`) with the following subfolders:
-   - `input/`: Original `.txt` files from the game module.
-   - `ir0/`: Where the JSON intermediate data will be stored.
-   - `src/`: Where your Python scripts will live.
-   - `output/`: Where compiled game files will be generated.
-3. **Decompile the Module**:
-   ```powershell
-   python -m src.decompiler.scripts projects/MyMod/input/ projects/MyMod/ir0/ir0.json
-   ```
-4. **Generate Python Scripts**:
-   ```powershell
-   python -m src.transpiler.scripts projects/MyMod/ir0/ir0.json projects/MyMod/src/
-   ```
-5. **Compile Python to IR0**:
-   ```powershell
-   python -m src.compiler.scripts_py projects/MyMod/src/scripts projects/MyMod/ir0/compiled_ir0.json
-   ```
-6. **Build Game Files**:
-   ```powershell
-   python -m src.compiler.scripts projects/MyMod/ir0/compiled_ir0.json projects/MyMod/output/scripts.txt
-   ```
+```powershell
+# From the Interlay-Module-System root folder:
+python -m src.gui.app
+```
+
+### Key Features
+
+| Feature              | Description                                                                   |
+|----------------------|-------------------------------------------------------------------------------|
+| **Create Project**   | Start a new mod project from an existing IR0 JSON or from raw TXT files.     |
+| **Open Project**     | Open an existing Interlay project folder.                                     |
+| **Transpile → Python**| Convert IR0 to editable Python scripts.                                      |
+| **Compile → IR0**    | Compile your Python scripts back into IR0 format.                            |
+| **Build → TXT**      | Build the final `scripts.txt` file for the game.                             |
+| **Compile + Build**  | One-click to compile Python and build TXT in sequence.                       |
+| **Open Folder**      | Quickly open the `src/scripts/` folder in your file explorer.                |
+
+### GUI Workflow
+
+1. **Create Project**: Click "Create Project" and choose:
+   - **From IR0 JSON**: If you already have an `ir0.json` file.
+   - **From TXT (⚠️)**: If you're starting from a game module's `scripts.txt`. This will decompile it for you.
+
+2. **Transpile**: Once your project has an `ir0.json`, click **"Transpile → Python"** to generate editable Python scripts in `src/scripts/`.
+
+3. **Edit**: Modify the Python scripts in your favorite code editor. The `interlay` runtime library is automatically copied to your project's `src/` folder.
+
+4. **Compile + Build**: When you're ready, click **"Compile + Build"** to:
+   - Compile your Python scripts back into IR0.
+   - Build the final `scripts.txt` into your `output/` folder.
+
+5. **Deploy**: Copy `output/scripts.txt` to your Mount & Blade module folder.
 
 ---
 
-## 📁 Managing Multiple Projects
+## 📁 Project Structure
 
-The toolchain is portable and supports multiple projects by using distinct input/output directories.
-
-### Recommended Folder Structure
-For clean organization and multi-project support, we recommend the following layout:
+When you create a project via the GUI, the following folder structure is created:
 
 ```text
-/Interlay-Module-System
-  /projects
-    /MyAwesomeMod
-      /input/       # Raw TXT files (Original)
-      /ir0/         # Intermediate JSON (ir0.json)
-      /src/         # Transpiled Python scripts
-      /output/      # Final Compiled TXT files
-    /AnotherMod
-      /input/
-      /...
-```
-
-### Running for a Specific Project
-Specify the project-specific paths to keep your work isolated:
-```powershell
-# Decompile for MyAwesomeMod
-python -m src.decompiler.scripts projects/MyAwesomeMod/input/ projects/MyAwesomeMod/ir0/ir0.json
+/MyModProject
+  /input/       # (Optional) Raw TXT files if starting from game files
+  /ir0/         # Intermediate JSON (ir0.json, compiled_ir0.json)
+  /src/
+    /interlay/  # Runtime library (auto-copied)
+    /scripts/   # Your Python script classes
+  /output/      # Final scripts.txt
 ```
 
 ---
 
 ## 🐍 Writing Scripts in Python
 
-When you use the transpiler, it generates Python classes using the **Interlay Runtime**. Here is a concrete example based on the `game_enable_cheat_menu` script:
+The transpiler generates Python classes using the **Interlay Runtime**. Here's an example based on the `game_enable_cheat_menu` script:
 
 ```python
 from interlay.ops import store_script_param, assign, eq
@@ -84,7 +75,6 @@ class GameEnableCheatMenu(Script):
     """Script: game_enable_cheat_menu"""
 
     def run(self):
-        # Store the first script parameter into a local variable
         store_script_param(l.input, 1)
         
         with try_begin():
@@ -95,52 +85,47 @@ class GameEnableCheatMenu(Script):
             assign(g.cheat_mode, 1)
 ```
 
-### Key Components:
-- **`l` (Local)**: Access local variables (e.g., `l.input`, `l.agent_id`).
-- **`g` (Global)**: Access global variables (e.g., `g.cheat_mode`, `g.player_gold`).
-- **`reg` (Register)**: Access game registers (e.g., `reg.r0`, `reg.s1`).
-- **`ops`**: All standard M&B operations (like `assign`, `eq`, `display_message`) are available as functions.
-- **`logic`**: Support for control flow (`try_begin`, `else_try`, `this_or_next`).
-- **`n` (Negation)**: Prefix for negated operations (e.g., `n.eq(l.val, 1)`).
-- **`refs`**: Reference entities like `item.sword_id` or `troop.player`.
-
-### Advanced Logic
-
-#### 1. Negation
-Use the `n` proxy to negate any operation:
-```python
-from interlay.logic import n, try_begin
-
-with try_begin():
-    n.eq(l.gold, 0)  # "neq" (not equal)
-    n.agent_is_alive(l.agent_no)
-```
-
-#### 2. OR Blocks (`this_or_next`)
-Group conditions with `this_or_next()`:
-```python
-from interlay.logic import this_or_next, try_begin
-
-with try_begin():
-    with this_or_next():
-        eq(l.faction, "fac_kingdom_1")
-        eq(l.faction, "fac_kingdom_2")
-    # Block continues if EITHER condition matched
-    display_message("Belongs to Kingdom 1 or 2")
-```
+### Key Components
+- **`l` (Local)**: Local variables (`l.input`, `l.agent_id`).
+- **`g` (Global)**: Global variables (`g.cheat_mode`).
+- **`reg` (Register)**: Game registers (`reg.r0`, `reg.s1`).
+- **`ops`**: M&B operations (`assign`, `eq`, `display_message`).
+- **`logic`**: Control flow (`try_begin`, `else_try`, `this_or_next`).
+- **`n` (Negation)**: Negate operations (`n.eq(l.val, 1)`).
+- **`refs`**: Entity references (`item.sword_id`, `troop.player`).
 
 ---
 
-### Compilation Workflow
-Once you've made changes (or via the planned GUI), compile back to the game format:
+## 🛠️ Advanced: CLI Usage
+
+If you prefer command-line tools, here are the core commands:
 
 ```powershell
-# 1. Compile Python -> IR0
-python -m src.compiler.scripts_py projects/MyAwesomeMod/src/scripts projects/MyAwesomeMod/ir0/compiled_ir0.json
+# Decompile TXT → IR0
+python -m src.decompiler.scripts <input.txt> <output.json>
 
-# 2. Build IR0 -> scripts.txt
-python -m src.compiler.scripts projects/MyAwesomeMod/ir0/compiled_ir0.json projects/MyAwesomeMod/output/scripts.txt
+# Transpile IR0 → Python
+python -m src.transpiler.scripts <ir0.json> <output_dir/>
+
+# Compile Python → IR0
+python -m src.compiler.scripts_py <scripts_folder> <output_ir0.json>
+
+# Build IR0 → TXT
+python -m src.compiler.scripts <ir0.json> <output.txt>
 ```
 
-> [!TIP]
-> A GUI is currently in development to simplify these steps and provide a visual interface for script editing!
+### Example for Multi-Project Setup
+
+```powershell
+# Decompile
+python -m src.decompiler.scripts projects/MyMod/input/scripts.txt projects/MyMod/ir0/ir0.json
+
+# Transpile
+python -m src.transpiler.scripts projects/MyMod/ir0/ir0.json projects/MyMod/src/
+
+# Compile
+python -m src.compiler.scripts_py projects/MyMod/src/scripts projects/MyMod/ir0/compiled_ir0.json
+
+# Build
+python -m src.compiler.scripts projects/MyMod/ir0/compiled_ir0.json projects/MyMod/output/scripts.txt
+```
