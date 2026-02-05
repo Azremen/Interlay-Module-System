@@ -137,11 +137,11 @@ class ScriptTranspiler:
             op_name = get_opcode_name(opcode)
             
             # Move control flow ops to logic imports
-            if op_name in ('try_begin', 'else_try_begin'):
+            if op_name in ('try_begin', 'else_try'):
                 logic_imports.add('try_begin' if op_name == 'try_begin' else 'else_try')
             elif op_name in self.LOOP_OPS:
                 logic_imports.add(op_name)
-            elif op_name != 'end_try':
+            elif op_name != 'try_end':
                 op_names.add(op_name)
             
             flags = op.get('flags', [])
@@ -215,6 +215,8 @@ class ScriptTranspiler:
                  lines.append(f'{indentation}with try_begin():')
                  # Body of try_begin can stop at ELSE_TRY or END_TRY
                  block_lines, next_idx, reason = self.transpile_block(operations, i + 1, indentation + '    ', stop_on_else=True)
+                 if not block_lines or all(line.strip().startswith('#') for line in block_lines):
+                     lines.append(f'{indentation}    pass')
                  lines.extend(block_lines)
                  i = next_idx
                  
@@ -225,10 +227,12 @@ class ScriptTranspiler:
                      # Verify we indeed have an else_try at i
                      if i < len(operations):
                          next_op = operations[i]
-                         if get_opcode_name(next_op.get('opcode', 0)) == 'else_try_begin':
+                         if get_opcode_name(next_op.get('opcode', 0)) == 'else_try':
                              lines.append(f'{indentation}with else_try():')
                              # Recurse for else block
                              block_lines, next_idx, reason = self.transpile_block(operations, i + 1, indentation + '    ', stop_on_else=True)
+                             if not block_lines or all(line.strip().startswith('#') for line in block_lines):
+                                 lines.append(f'{indentation}    pass')
                              lines.extend(block_lines)
                              i = next_idx
                              last_reason = reason
@@ -248,11 +252,13 @@ class ScriptTranspiler:
                  
                  # Loops are just blocks closed by end_try. They do not support else_try.
                  block_lines, next_idx, _ = self.transpile_block(operations, i + 1, indentation + '    ', stop_on_else=False)
+                 if not block_lines or all(line.strip().startswith('#') for line in block_lines):
+                     lines.append(f'{indentation}    pass')
                  lines.extend(block_lines)
                  i = next_idx
                  continue
             
-            elif op_name == 'else_try_begin':
+            elif op_name == 'else_try':
                  if stop_on_else:
                      # This else_try belongs to our parent's try_begin chain. Return control.
                      return lines, i, 2 # Reason 2 = ELSE_TRY
@@ -260,11 +266,16 @@ class ScriptTranspiler:
                      # Unexpected else_try (orphan). Treat as new block start.
                      lines.append(f'{indentation}with else_try():')
                      block_lines, next_idx, reason = self.transpile_block(operations, i + 1, indentation + '    ', stop_on_else=True)
+                     if not block_lines or all(line.strip().startswith('#') for line in block_lines):
+                         lines.append(f'{indentation}    pass')
                      lines.extend(block_lines)
                      i = next_idx
+                     
+                     # If the orphan block ended because of another else_try, let the main loop handle it
+                     # because reason=2 will just fall through to the next iteration.
                      continue
                  
-            elif op_name == 'end_try':
+            elif op_name == 'try_end':
                  # End of block. Emit comment for debugging and return index + 1
                  lines.append(f'{indentation[:-4]}# end_try')
                  return lines, i + 1, 1 # Reason 1 = END_TRY
@@ -348,6 +359,7 @@ class ScriptTranspiler:
             '',
             f'class {class_name}(Script):',
             f'    """Script: {script_id}"""',
+            f'    ID: int = {script.get("index", -1)}',
             '',
             '    def run(self):',
         ])

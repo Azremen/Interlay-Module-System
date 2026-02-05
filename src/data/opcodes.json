@@ -3921,9 +3921,9 @@
     "signature": "player_temp_ban, <player_no>, <ban_time>"
   },
   "3": {
-    "name": "end_try",
+    "name": "try_end",
     "params": 0,
-    "signature": "end_try"
+    "signature": "try_end"
   },
   "30": {
     "aliases": [
@@ -6060,9 +6060,9 @@
     "signature": "server_get_anti_cheat, <destination>"
   },
   "5": {
-    "name": "else_try_begin",
+    "name": "else_try",
     "params": 0,
-    "signature": "else_try_begin"
+    "signature": "else_try"
   },
   "50": {
     "name": "store_repeat_object",

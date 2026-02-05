@@ -17,9 +17,14 @@ For a detailed guide on setting up your project, writing scripts, and managing m
    python -m src.transpiler.scripts projects/MyMod/ir0/ir0.json projects/MyMod/src/
    ```
 
-3. **Compile** JSON back to `scripts.txt`:
+3. **Compile** Python Scripts to IR0:
    ```powershell
-   python -m src.compiler.scripts projects/MyMod/ir0/ir0.json projects/MyMod/output/scripts.txt
+   python -m src.compiler.scripts_py projects/MyMod/src/scripts projects/MyMod/ir0/compiled_ir0.json
+   ```
+
+4. **Build** game `scripts.txt`:
+   ```powershell
+   python -m src.compiler.scripts projects/MyMod/ir0/compiled_ir0.json projects/MyMod/output/scripts.txt
    ```
 
 ## 🛠 Project Structure

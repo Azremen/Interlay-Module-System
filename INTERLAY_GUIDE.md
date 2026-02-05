@@ -30,6 +30,14 @@ To create a new project, follow these steps:
    ```powershell
    python -m src.transpiler.scripts projects/MyMod/ir0/ir0.json projects/MyMod/src/
    ```
+5. **Compile Python to IR0**:
+   ```powershell
+   python -m src.compiler.scripts_py projects/MyMod/src/scripts projects/MyMod/ir0/compiled_ir0.json
+   ```
+6. **Build Game Files**:
+   ```powershell
+   python -m src.compiler.scripts projects/MyMod/ir0/compiled_ir0.json projects/MyMod/output/scripts.txt
+   ```
 
 ---
 
@@ -92,8 +100,34 @@ class GameEnableCheatMenu(Script):
 - **`g` (Global)**: Access global variables (e.g., `g.cheat_mode`, `g.player_gold`).
 - **`reg` (Register)**: Access game registers (e.g., `reg.r0`, `reg.s1`).
 - **`ops`**: All standard M&B operations (like `assign`, `eq`, `display_message`) are available as functions.
-- **`logic`**: Support for control flow using Python's `with` statement (`try_begin`, `else_try`, `this_or_next`).
+- **`logic`**: Support for control flow (`try_begin`, `else_try`, `this_or_next`).
+- **`n` (Negation)**: Prefix for negated operations (e.g., `n.eq(l.val, 1)`).
 - **`refs`**: Reference entities like `item.sword_id` or `troop.player`.
+
+### Advanced Logic
+
+#### 1. Negation
+Use the `n` proxy to negate any operation:
+```python
+from interlay.logic import n, try_begin
+
+with try_begin():
+    n.eq(l.gold, 0)  # "neq" (not equal)
+    n.agent_is_alive(l.agent_no)
+```
+
+#### 2. OR Blocks (`this_or_next`)
+Group conditions with `this_or_next()`:
+```python
+from interlay.logic import this_or_next, try_begin
+
+with try_begin():
+    with this_or_next():
+        eq(l.faction, "fac_kingdom_1")
+        eq(l.faction, "fac_kingdom_2")
+    # Block continues if EITHER condition matched
+    display_message("Belongs to Kingdom 1 or 2")
+```
 
 ---
 
@@ -101,7 +135,11 @@ class GameEnableCheatMenu(Script):
 Once you've made changes (or via the planned GUI), compile back to the game format:
 
 ```powershell
-python -m src.compiler.scripts projects/MyAwesomeMod/ir0/ir0.json projects/MyAwesomeMod/output/scripts.txt
+# 1. Compile Python -> IR0
+python -m src.compiler.scripts_py projects/MyAwesomeMod/src/scripts projects/MyAwesomeMod/ir0/compiled_ir0.json
+
+# 2. Build IR0 -> scripts.txt
+python -m src.compiler.scripts projects/MyAwesomeMod/ir0/compiled_ir0.json projects/MyAwesomeMod/output/scripts.txt
 ```
 
 > [!TIP]

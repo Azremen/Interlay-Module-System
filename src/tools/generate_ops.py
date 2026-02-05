@@ -42,6 +42,7 @@ def generate_ops(opcodes_path: str, output_path: str) -> None:
         'from typing import Any, Union',
         'from .vars import VarRef',
         'from .refs import EntityRef',
+        'from .context import record_op',
         '',
         '',
         '# Type alias for parameters',
@@ -69,19 +70,13 @@ def generate_ops(opcodes_path: str, output_path: str) -> None:
         param_count = info.get('params', 0)
         signature = info.get('signature', '')
         
-        # Generate parameter list
-        if param_count == 0:
-            params = ''
-        else:
-            params = ', '.join(f'p{i}: Param = 0' for i in range(param_count))
-        
         # Build function
-        lines.append(f'def {name}({params}) -> None:')
+        lines.append(f'def {name}(*args) -> None:')
         if signature:
             # Clean up signature for docstring
             sig_clean = signature.replace('<', '').replace('>', '')
             lines.append(f'    """{sig_clean}"""')
-        lines.append('    pass')
+        lines.append(f"    record_op('{name}', *args)")
         lines.append('')
     
     # Write output
