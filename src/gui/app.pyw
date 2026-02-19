@@ -308,62 +308,35 @@ class InterlayApp:
     # === Toolchain Actions ===
     
     def _decompile(self):
-        """Decompile TXT to IR0."""
-        if not self.project_path:
-            return
-        
-        input_txt = Path(self.project_path) / 'input' / 'scripts.txt'
-        output_ir0 = Path(self.project_path) / 'ir0' / 'scripts.json'
-        
-        if not input_txt.exists():
-            self._log("No scripts.txt in input/ folder", 'error')
-            return
-        
-        self._log("Decompiling TXT → IR0...", 'info')
-        
-        args = [
-            sys.executable, '-m', 'src.decompiler.scripts',
-            str(input_txt),
-            str(output_ir0)
-        ]
-        
-        def on_complete(success):
-            if success:
-                self._decompile_texts()
-            self.root.after(0, self._update_button_states)
-        
-        self.runner.run(args, str(self.toolchain_root), on_complete)
-
-    def _decompile_texts(self):
-        """Decompile strings.txt + quick_strings.txt to text IR."""
+        """Decompile full module TXT set to IR0."""
         if not self.project_path:
             return
 
         input_dir = Path(self.project_path) / 'input'
-        strings_txt = input_dir / 'strings.txt'
-        quick_strings_txt = input_dir / 'quick_strings.txt'
-
-        if not strings_txt.exists() or not quick_strings_txt.exists():
-            self._log("Skipping text decompile (strings.txt or quick_strings.txt missing in input/)", 'info')
+        required = ('scripts.txt', 'strings.txt', 'quick_strings.txt')
+        missing = [name for name in required if not (input_dir / name).exists()]
+        if missing:
+            self._log(f"Missing required input files: {', '.join(missing)}", 'error')
             return
 
-        output_texts = Path(self.project_path) / 'ir0' / 'texts.json'
+        output_ir0_dir = Path(self.project_path) / 'ir0'
 
-        self._log("Decompiling strings + quick_strings -> texts.json...", 'info')
+        self._log("Decompiling module -> scripts.json + texts.json...", 'info')
 
         args = [
-            sys.executable, '-m', 'src.decompiler.texts',
+            sys.executable, '-m', 'src.decompiler.module',
             str(input_dir),
-            str(output_texts)
+            str(output_ir0_dir)
         ]
 
         def on_complete(success):
             if success:
-                self._log(f"Text IR output: {output_texts}", 'success')
+                self._log(f"Scripts IR output: {output_ir0_dir / 'scripts.json'}", 'success')
+                self._log(f"Texts IR output: {output_ir0_dir / 'texts.json'}", 'success')
             self.root.after(0, self._update_button_states)
 
         self.runner.run(args, str(self.toolchain_root), on_complete)
-    
+
     def _transpile(self):
         """Transpile IR0 to Python."""
         if not self.project_path:
@@ -436,7 +409,8 @@ class InterlayApp:
         args = [
             sys.executable, '-m', 'src.compiler.scripts',
             str(ir0_path),
-            str(output_txt)
+            str(output_txt),
+            str(Path(self.project_path) / 'ir0' / 'texts.json')
         ]
         
         def on_complete(success):
@@ -477,7 +451,8 @@ class InterlayApp:
             build_args = [
                 sys.executable, '-m', 'src.compiler.scripts',
                 str(ir0_path),
-                str(output_txt)
+                str(output_txt),
+                str(Path(self.project_path) / 'ir0' / 'texts.json')
             ]
             
             def on_build_complete(success):

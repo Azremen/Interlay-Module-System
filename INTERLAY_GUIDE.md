@@ -1,10 +1,10 @@
-# Interlay Module System Guide
+﻿# Interlay Module System Guide
 
 Welcome to the **Interlay Module System**, a modern toolchain for Mount & Blade modding. This guide will help you set up your own project and understand the workflow for creating and managing mods using Python and JSON-based intermediate representation (IR0).
 
 ---
 
-## 🖥️ GUI Application
+## ðŸ–¥ï¸ GUI Application
 
 The easiest way to use Interlay is through the **GUI application**. It handles all toolchain steps for you with simple button clicks.
 
@@ -21,9 +21,9 @@ python -m src.gui.app
 |----------------------|-------------------------------------------------------------------------------|
 | **Create Project**   | Start a new mod project from an existing IR0 JSON or from raw TXT files.     |
 | **Open Project**     | Open an existing Interlay project folder.                                     |
-| **Transpile → Python**| Convert IR0 to editable Python scripts.                                      |
-| **Compile → IR0**    | Compile your Python scripts back into IR0 format.                            |
-| **Build → TXT**      | Build the final `scripts.txt` file for the game.                             |
+| **Transpile â†’ Python**| Convert IR0 to editable Python scripts.                                      |
+| **Compile â†’ IR0**    | Compile your Python scripts back into IR0 format.                            |
+| **Build â†’ TXT**      | Build the final `scripts.txt` file for the game.                             |
 | **Compile + Build**  | One-click to compile Python and build TXT in sequence.                       |
 | **Open Folder**      | Quickly open the `src/scripts/` folder in your file explorer.                |
 
@@ -31,9 +31,9 @@ python -m src.gui.app
 
 1. **Create Project**: Click "Create Project" and choose:
    - **From IR0 JSON**: If you already have a `scripts.json` file.
-   - **From TXT (⚠️)**: If you're starting from a game module's `scripts.txt`. This will decompile it for you.
+   - **From TXT (âš ï¸)**: If you're starting from a game module's `scripts.txt`. This will decompile it for you.
 
-2. **Transpile**: Once your project has a `scripts.json`, click **"Transpile → Python"** to generate editable Python scripts in `src/scripts/`.
+2. **Transpile**: Once your project has a `scripts.json`, click **"Transpile â†’ Python"** to generate editable Python scripts in `src/scripts/`.
 
 3. **Edit**: Modify the Python scripts in your favorite code editor. The `interlay` runtime library is automatically copied to your project's `src/` folder.
 
@@ -45,7 +45,7 @@ python -m src.gui.app
 
 ---
 
-## 📁 Project Structure
+## ðŸ“ Project Structure
 
 When you create a project via the GUI, the following folder structure is created:
 
@@ -61,7 +61,7 @@ When you create a project via the GUI, the following folder structure is created
 
 ---
 
-## 🐍 Writing Scripts in Python
+## ðŸ Writing Scripts in Python
 
 The transpiler generates Python classes using the **Interlay Runtime**. Here's an example based on the `game_enable_cheat_menu` script:
 
@@ -96,29 +96,29 @@ class GameEnableCheatMenu(Script):
 
 ---
 
-## 🛠️ Advanced: CLI Usage
+## ðŸ› ï¸ Advanced: CLI Usage
 
 If you prefer command-line tools, here are the core commands:
 
 ```powershell
-# Decompile TXT → IR0
-python -m src.decompiler.scripts <input.txt> <output.json>
+# Decompile TXT â†’ IR0
+python -m src.decompiler.module <module_root> <output_ir0_dir>
 
-# Transpile IR0 → Python
+# Transpile IR0 â†’ Python
 python -m src.transpiler.scripts <scripts.json> <output_dir/>
 
-# Compile Python → IR0
+# Compile Python â†’ IR0
 python -m src.compiler.scripts_py <scripts_folder> <output_scripts.json>
 
-# Build IR0 → TXT
-python -m src.compiler.scripts <scripts.json> <output.txt>
+# Build IR0 â†’ TXT
+python -m src.compiler.scripts <scripts.json> <output.txt> [texts.json]
 ```
 
 ### Example for Multi-Project Setup
 
 ```powershell
-# Decompile
-python -m src.decompiler.scripts projects/MyMod/input/scripts.txt projects/MyMod/ir0/scripts.json
+# Decompile full module
+python -m src.decompiler.module projects/MyMod/input projects/MyMod/ir0
 
 # Transpile
 python -m src.transpiler.scripts projects/MyMod/ir0/scripts.json projects/MyMod/src/
@@ -127,5 +127,6 @@ python -m src.transpiler.scripts projects/MyMod/ir0/scripts.json projects/MyMod/
 python -m src.compiler.scripts_py projects/MyMod/src/scripts projects/MyMod/ir0/scripts.json
 
 # Build
-python -m src.compiler.scripts projects/MyMod/ir0/scripts.json projects/MyMod/output/scripts.txt
+python -m src.compiler.scripts projects/MyMod/ir0/scripts.json projects/MyMod/output/scripts.txt projects/MyMod/ir0/texts.json
 ```
+

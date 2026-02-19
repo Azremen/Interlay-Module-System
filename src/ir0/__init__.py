@@ -57,16 +57,24 @@ class Param:
     """Typed operation parameter."""
 
     type: str
-    index: int
+    index: Any
 
     def to_dict(self) -> Dict[str, Any]:
+        if isinstance(self.index, str):
+            return {"type": self.type, "id": self.index}
         return {"type": self.type, "index": self.index}
 
     @classmethod
     def from_dict(cls, data: Union[Dict[str, Any], int]) -> "Param":
         if isinstance(data, int):
             return cls(type="lit", index=data)
-        return cls(type=data["type"], index=data["index"])
+        ptype = data["type"]
+        # Normalize legacy quick-string type to string in IR.
+        if ptype == "qstr":
+            ptype = "string"
+        if "id" in data:
+            return cls(type=ptype, index=data["id"])
+        return cls(type=ptype, index=data["index"])
 
 
 @dataclass
@@ -519,7 +527,10 @@ def decode_param(raw: int) -> Param:
         index = unsigned & PARAM_INDEX_MASK
         if index >= (1 << 55):
             index -= (1 << 56)
-        return Param(type=PARAM_TAGS.get(tag, f"unk{tag}"), index=index)
+        ptype = PARAM_TAGS.get(tag, f"unk{tag}")
+        if ptype == "qstr":
+            ptype = "string"
+        return Param(type=ptype, index=index)
 
     tag = raw >> OP_NUM_VALUE_BITS
     if tag == 0:
@@ -530,7 +541,10 @@ def decode_param(raw: int) -> Param:
     index = raw & PARAM_INDEX_MASK
     if index >= (1 << 55):
         index -= (1 << 56)
-    return Param(type=PARAM_TAGS.get(tag, f"unk{tag}"), index=index)
+    ptype = PARAM_TAGS.get(tag, f"unk{tag}")
+    if ptype == "qstr":
+        ptype = "string"
+    return Param(type=ptype, index=index)
 
 
 def encode_param(param: Param) -> int:

@@ -1,4 +1,4 @@
-# Interlay AI Module System Guide
+﻿# Interlay AI Module System Guide
 
 This guide is the ground truth for AI agents working in this repository.
 Use it to avoid inventing APIs, file formats, or behaviors that do not exist.
@@ -101,11 +101,11 @@ Do not handcraft this mapping in new code. Reuse the method.
 - Do not reinterpret `!` semantics:
   - `!` means temp/ignore-localization-key behavior in merged text flow.
 
-## Current Text CLI
+## Current Decompile CLI
 
 ```powershell
-python -m src.decompiler.texts <module_folder> <output.json>
-python -m src.decompiler.texts <module_folder> <output.json> --keep-quick-strings
+python -m src.decompiler.module <module_root> <output_ir0_dir>
+python -m src.decompiler.module <module_root> <output_ir0_dir> --keep-quick-strings
 ```
 
 ## Recommended Workflow For New Module Parsers
@@ -122,3 +122,4 @@ python -m src.decompiler.texts <module_folder> <output.json> --keep-quick-string
 - Behavior is tested on real module data where possible
 - New behavior is reflected in this guide
 - No claims beyond implemented scope
+

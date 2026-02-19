@@ -79,6 +79,7 @@ def format_param(
     """
     ptype = param.get('type', 'lit')
     index = param.get('index', 0)
+    pid = param.get('id')
     
     var_imports = set()
     ref_imports = set()
@@ -94,12 +95,19 @@ def format_param(
     elif ptype == 'reg':
         var_imports.add('reg')
         return f'reg.r{index}', var_imports, ref_imports
+    elif ptype == 'script' and isinstance(pid, str):
+        alias = f'script_ref_{pid}'
+        ref_imports.add(f'script::{pid}::{alias}')
+        return alias, var_imports, ref_imports
     elif ptype == 'script' and script_map and index in script_map:
         # Resolve script reference by filename-derived alias.
         script_id = script_map[index]
         alias = f'script_ref_{script_id}'
         ref_imports.add(f'script::{script_id}::{alias}')
         return alias, var_imports, ref_imports
+    elif ptype == 'string' and isinstance(pid, str):
+        ref_imports.add('string')
+        return f"string[{pid!r}]", var_imports, ref_imports
     else:
         # Entity reference - map to manager name
         manager = ENTITY_MANAGERS.get(ptype, ptype)

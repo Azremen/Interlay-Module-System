@@ -5,7 +5,7 @@ Provides managers for all entity types (items, troops, factions, etc.).
 Each manager creates EntityRef objects that can be serialized back to IR0.
 """
 
-from typing import Dict
+from typing import Dict, Union, Any
 from .base import Entity
 
 
@@ -15,15 +15,19 @@ class EntityRef(Entity):
     Stores the entity type and index, can be serialized back to IR0.
     """
     
-    def __init__(self, etype: str, index: int):
+    def __init__(self, etype: str, index: Union[int, str]):
         self.type = etype
         self.index = index
     
     def __repr__(self) -> str:
+        if isinstance(self.index, str):
+            return f"{self.type}[{self.index!r}]"
         return f'{self.type}[{self.index}]'
     
     def to_ir0(self) -> dict:
         """Convert to IR0 parameter format."""
+        if isinstance(self.index, str):
+            return {'type': self.type, 'id': self.index}
         return {'type': self.type, 'index': self.index}
     
     def __eq__(self, other) -> bool:
@@ -40,9 +44,9 @@ class EntityManager:
     
     def __init__(self, entity_type: str):
         self._type = entity_type
-        self._cache: Dict[int, EntityRef] = {}
+        self._cache: Dict[Any, EntityRef] = {}
     
-    def __getitem__(self, index: int) -> EntityRef:
+    def __getitem__(self, index: Union[int, str]) -> EntityRef:
         if index not in self._cache:
             self._cache[index] = EntityRef(self._type, index)
         return self._cache[index]
