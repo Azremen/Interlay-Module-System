@@ -1,1 +1,6 @@
-"""Decompiler - txt to IR0 conversion"""
+"""Decompiler package."""
+
+__all__ = [
+    "ScriptsDecompiler",
+    "TextResourcesDecompiler",
+]

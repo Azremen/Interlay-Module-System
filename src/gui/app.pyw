@@ -19,7 +19,9 @@ from src.gui.project import (
     create_project_structure,
     copy_interlay_runtime,
     validate_project,
-    get_project_name
+    get_project_name,
+    read_module_name_from_ini,
+    find_module_txt_source,
 )
 from src.gui.runner import Runner
 from src.gui.dialogs import DecompileWarningDialog
@@ -75,7 +77,7 @@ class InterlayApp:
         ir_frame = ttk.LabelFrame(main, text="IR Space (ir0/)", padding=10)
         ir_frame.pack(fill='x', pady=5)
         
-        self.ir_status = ttk.Label(ir_frame, text="No IR0 loaded", style='Status.TLabel')
+        self.ir_status = ttk.Label(ir_frame, text="No scripts.json loaded", style='Status.TLabel')
         self.ir_status.pack(anchor='w')
         
         ir_buttons = ttk.Frame(ir_frame)
@@ -156,7 +158,7 @@ class InterlayApp:
             self.build_btn.config(state='disabled')
             self.compile_btn.config(state='disabled')
             self.compile_build_btn.config(state='disabled')
-            self.ir_status.config(text="No IR0 loaded")
+            self.ir_status.config(text="No scripts.json loaded")
             self.src_status.config(text="No Python scripts")
             return
         
@@ -166,11 +168,11 @@ class InterlayApp:
         if state['has_ir0']:
             self.transpile_btn.config(state='normal')
             self.build_btn.config(state='normal')
-            self.ir_status.config(text=f"✅ ir0.json loaded")
+            self.ir_status.config(text=f"✅ scripts.json loaded")
         else:
             self.transpile_btn.config(state='disabled')
             self.build_btn.config(state='disabled')
-            self.ir_status.config(text="No IR0 loaded")
+            self.ir_status.config(text="No scripts.json loaded")
         
         # Source Space
         if state['has_src']:
@@ -210,7 +212,7 @@ class InterlayApp:
         try:
             create_project_structure(project_path)
             # Copy IR0 to project
-            dest = Path(project_path) / 'ir0' / 'ir0.json'
+            dest = Path(project_path) / 'ir0' / 'scripts.json'
             shutil.copy2(ir0_path, dest)
             self._log(f"Copied IR0 to {dest}")
             self._set_project(project_path)
@@ -218,40 +220,61 @@ class InterlayApp:
             self._log(f"Failed to create project: {e}", 'error')
     
     def _create_from_txt(self):
-        """Create project from TXT (with warning)."""
+        """Create project from module root TXT files (with warning)."""
         # Show warning
         warning = DecompileWarningDialog(self.root)
         if not warning.show():
             self._log("Decompile cancelled by user", 'info')
             return
         
-        # Select module folder containing scripts.txt
-        input_folder = filedialog.askdirectory(
-            title="Select Module Folder (containing scripts.txt)"
+        # Select module root containing module.ini + txt files.
+        module_root = filedialog.askdirectory(
+            title="Select Module Root Folder (contains module.ini + scripts.txt)"
         )
-        if not input_folder:
+        if not module_root:
             return
-        
-        # Verify scripts.txt exists
-        txt_path = Path(input_folder) / 'scripts.txt'
-        if not txt_path.exists():
-            messagebox.showerror("Error", f"scripts.txt not found in:\n{input_folder}")
+
+        module_ini = Path(module_root) / 'module.ini'
+        if not module_ini.exists():
+            messagebox.showerror("Error", f"module.ini not found in:\n{module_root}")
             return
-        
-        project_path = filedialog.askdirectory(title="Choose Project Location")
-        if not project_path:
+
+        txt_source = find_module_txt_source(module_root)
+        if not txt_source:
+            messagebox.showerror(
+                "Error",
+                f"Could not find scripts.txt in:\n{module_root}"
+            )
             return
-        
+
         try:
-            create_project_structure(project_path)
-            # Copy TXT to input folder
-            dest = Path(project_path) / 'input' / 'scripts.txt'
-            shutil.copy2(txt_path, dest)
-            self._log(f"Copied TXT to {dest}")
-            self._set_project(project_path)
-            
-            # Auto-decompile
+            module_name = read_module_name_from_ini(module_root)
+            project_root = self.toolchain_root / 'projects'
+            project_root.mkdir(parents=True, exist_ok=True)
+            project_path = project_root / module_name
+
+            if project_path.exists():
+                reuse = messagebox.askyesno(
+                    "Project Exists",
+                    f"Project already exists:\n{project_path}\n\nReuse this folder?"
+                )
+                if not reuse:
+                    return
+
+            create_project_structure(str(project_path))
+
+            for filename in ('scripts.txt', 'strings.txt', 'quick_strings.txt'):
+                src = Path(txt_source) / filename
+                if src.exists():
+                    dst = project_path / 'input' / filename
+                    shutil.copy2(src, dst)
+                    self._log(f"Copied TXT to {dst}")
+                else:
+                    self._log(f"{filename} not found in {txt_source}", 'info')
+
+            self._set_project(str(project_path))
             self._decompile()
+
         except Exception as e:
             self._log(f"Failed to create project: {e}", 'error')
     
@@ -273,14 +296,14 @@ class InterlayApp:
         self._set_project(path)
     
     def _open_src_folder(self):
-        """Open src/scripts folder in file explorer."""
+        """Open src folder in file explorer."""
         if not self.project_path:
             return
-        src_path = Path(self.project_path) / 'src' / 'scripts'
+        src_path = Path(self.project_path) / 'src'
         if src_path.exists():
             subprocess.run(['explorer', str(src_path)])
         else:
-            self._log("src/scripts folder doesn't exist yet", 'error')
+            self._log("src folder doesn't exist yet", 'error')
     
     # === Toolchain Actions ===
     
@@ -290,7 +313,7 @@ class InterlayApp:
             return
         
         input_txt = Path(self.project_path) / 'input' / 'scripts.txt'
-        output_ir0 = Path(self.project_path) / 'ir0' / 'ir0.json'
+        output_ir0 = Path(self.project_path) / 'ir0' / 'scripts.json'
         
         if not input_txt.exists():
             self._log("No scripts.txt in input/ folder", 'error')
@@ -305,8 +328,40 @@ class InterlayApp:
         ]
         
         def on_complete(success):
+            if success:
+                self._decompile_texts()
             self.root.after(0, self._update_button_states)
         
+        self.runner.run(args, str(self.toolchain_root), on_complete)
+
+    def _decompile_texts(self):
+        """Decompile strings.txt + quick_strings.txt to text IR."""
+        if not self.project_path:
+            return
+
+        input_dir = Path(self.project_path) / 'input'
+        strings_txt = input_dir / 'strings.txt'
+        quick_strings_txt = input_dir / 'quick_strings.txt'
+
+        if not strings_txt.exists() or not quick_strings_txt.exists():
+            self._log("Skipping text decompile (strings.txt or quick_strings.txt missing in input/)", 'info')
+            return
+
+        output_texts = Path(self.project_path) / 'ir0' / 'texts.json'
+
+        self._log("Decompiling strings + quick_strings -> texts.json...", 'info')
+
+        args = [
+            sys.executable, '-m', 'src.decompiler.texts',
+            str(input_dir),
+            str(output_texts)
+        ]
+
+        def on_complete(success):
+            if success:
+                self._log(f"Text IR output: {output_texts}", 'success')
+            self.root.after(0, self._update_button_states)
+
         self.runner.run(args, str(self.toolchain_root), on_complete)
     
     def _transpile(self):
@@ -314,11 +369,11 @@ class InterlayApp:
         if not self.project_path:
             return
         
-        ir0_path = Path(self.project_path) / 'ir0' / 'ir0.json'
+        ir0_path = Path(self.project_path) / 'ir0' / 'scripts.json'
         src_path = Path(self.project_path) / 'src'
         
         if not ir0_path.exists():
-            self._log("No ir0.json found", 'error')
+            self._log("No scripts.json found", 'error')
             return
         
         self._log("Transpiling IR0 → Python...", 'info')
@@ -345,7 +400,7 @@ class InterlayApp:
             return
         
         src_path = Path(self.project_path) / 'src' / 'scripts'
-        ir0_path = Path(self.project_path) / 'ir0' / 'compiled_ir0.json'
+        ir0_path = Path(self.project_path) / 'ir0' / 'scripts.json'
         
         if not src_path.exists():
             self._log("No src/scripts/ folder found", 'error')
@@ -369,14 +424,9 @@ class InterlayApp:
         if not self.project_path:
             return
         
-        # Prefer compiled_ir0.json if it exists
-        compiled_ir0 = Path(self.project_path) / 'ir0' / 'compiled_ir0.json'
-        ir0_path = Path(self.project_path) / 'ir0' / 'ir0.json'
-        
-        if compiled_ir0.exists():
-            ir0_path = compiled_ir0
-        elif not ir0_path.exists():
-            self._log("No IR0 file found", 'error')
+        ir0_path = Path(self.project_path) / 'ir0' / 'scripts.json'
+        if not ir0_path.exists():
+            self._log("No scripts.json found", 'error')
             return
         
         output_txt = Path(self.project_path) / 'output' / 'scripts.txt'
@@ -404,7 +454,7 @@ class InterlayApp:
         self._log("Running Compile + Build...", 'info')
         
         src_path = Path(self.project_path) / 'src' / 'scripts'
-        ir0_path = Path(self.project_path) / 'ir0' / 'compiled_ir0.json'
+        ir0_path = Path(self.project_path) / 'ir0' / 'scripts.json'
         output_txt = Path(self.project_path) / 'output' / 'scripts.txt'
         
         if not src_path.exists():
@@ -452,3 +502,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+

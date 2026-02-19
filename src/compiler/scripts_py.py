@@ -44,11 +44,11 @@ class PythonToIR0Compiler:
         # Actually, let's just create a new one.
         ir0 = ScriptsFile(version=1)
         
-        script_files = [f for f in os.listdir(src_dir) if f.startswith('script_') and f.endswith('.py')]
+        script_files = [f for f in os.listdir(src_dir) if f.endswith('.py') and f != '__init__.py']
         script_files.sort()
         
         for filename in script_files:
-            script_id = filename[len('script_'):-len('.py')]
+            script_id = filename[:-3]
             file_path = os.path.join(src_dir, filename)
             
             print(f"Compiling {script_id}...")
@@ -60,12 +60,9 @@ class PythonToIR0Compiler:
                 module = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(module)
                 
-                # Find the Script class (the one inheriting from Script and not being Script itself)
-                class_name = ''.join(word.capitalize() for word in script_id.split('_'))
-                script_class = getattr(module, class_name, None)
-                
+                script_class = getattr(module, 'ScriptImpl', None)
                 if not script_class:
-                    print(f"  Warning: No class {class_name} found in {filename}")
+                    print(f"  Warning: No ScriptImpl class found in {filename}")
                     continue
                 
                 # Create recorder context
@@ -118,7 +115,7 @@ class PythonToIR0Compiler:
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: python -m src.compiler.scripts_py <src_dir> <output_ir0.json>")
+        print("Usage: python -m src.compiler.scripts_py <src_dir> <output_scripts.json>")
         sys.exit(1)
     
     src_dir = sys.argv[1]

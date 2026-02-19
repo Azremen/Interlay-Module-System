@@ -1,169 +1,506 @@
-"""IR0 - Intermediate Representation types and I/O"""
+"""Interlay IR layer.
+
+IR1 adds module-aware documents and bundle support so decompilers can target
+multiple Module System txt files, not only scripts.txt.
+"""
+
+from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List, Optional, Union, Dict, Any
+from typing import Any, Dict, List, Optional, Union
 import json
+import re
 
 
-# Operation flag constants
+# Opcode flag constants
 FLAG_THIS_OR_NEXT = 0x40000000
 FLAG_NEG = 0x80000000
 OPCODE_MASK = 0x3FFFFFFF
 
-# Parameter type constants (from header_common.py)
-OP_NUM_VALUE_BITS = 56  # 24 + 32
+# Parameter encoding constants (from header_common.py)
+OP_NUM_VALUE_BITS = 56
 PARAM_INDEX_MASK = (1 << OP_NUM_VALUE_BITS) - 1
 
-# Tag -> type name mapping
+# Tag -> parameter type
 PARAM_TAGS = {
-    1: "reg",          # Register
-    2: "global",       # Global variable ($g_xxx)
-    3: "string",       # String reference
-    4: "item",         # Item index
-    5: "troop",        # Troop index  
-    6: "faction",      # Faction index
-    7: "quest",        # Quest index
-    8: "party_tpl",    # Party template
-    9: "party",        # Party index
-    10: "scene",       # Scene index
-    11: "mission_tpl", # Mission template
-    12: "menu",        # Menu index
-    13: "script",      # Script index
-    14: "particle",    # Particle system
-    15: "scene_prop",  # Scene prop
-    16: "sound",       # Sound index
-    17: "local",       # Local variable (:xxx)
-    18: "map_icon",    # Map icon
-    19: "skill",       # Skill index
-    20: "mesh",        # Mesh
-    21: "presentation",# Presentation
-    22: "qstr",        # Quick string (@xxx)
-    23: "track",       # Music track
-    24: "tableau",     # Tableau
-    25: "animation",   # Animation
+    1: "reg",
+    2: "global",
+    3: "string",
+    4: "item",
+    5: "troop",
+    6: "faction",
+    7: "quest",
+    8: "party_tpl",
+    9: "party",
+    10: "scene",
+    11: "mission_tpl",
+    12: "menu",
+    13: "script",
+    14: "particle",
+    15: "scene_prop",
+    16: "sound",
+    17: "local",
+    18: "map_icon",
+    19: "skill",
+    20: "mesh",
+    21: "presentation",
+    22: "qstr",
+    23: "track",
+    24: "tableau",
+    25: "animation",
 }
-
-# Reverse mapping for encoding
 TAG_FROM_NAME = {name: tag for tag, name in PARAM_TAGS.items()}
 
 
+@dataclass
+class Param:
+    """Typed operation parameter."""
+
+    type: str
+    index: int
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"type": self.type, "index": self.index}
+
+    @classmethod
+    def from_dict(cls, data: Union[Dict[str, Any], int]) -> "Param":
+        if isinstance(data, int):
+            return cls(type="lit", index=data)
+        return cls(type=data["type"], index=data["index"])
 
 
 @dataclass
 class Operation:
-    """A single script operation with opcode, flags, and parameters."""
+    """Single opcode invocation."""
+
     opcode: int
     flags: List[str] = field(default_factory=list)
-    params: List[Any] = field(default_factory=list)  # Param objects or raw ints
-    
-    def to_dict(self) -> dict:
-        # Serialize params - handle both Param objects and raw ints
-        serialized_params = []
-        for p in self.params:
-            if hasattr(p, 'to_dict'):
-                serialized_params.append(p.to_dict())
-            else:
-                serialized_params.append(p)
-        
+    params: List[Param] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, Any]:
         return {
             "opcode": self.opcode,
-            "flags": self.flags,
-            "params": serialized_params
+            "flags": list(self.flags),
+            "params": [p.to_dict() if isinstance(p, Param) else p for p in self.params],
         }
-    
+
     @classmethod
-    def from_dict(cls, data: dict) -> "Operation":
-        # Deserialize params - convert dicts back to Param objects
-        raw_params = data.get("params", [])
-        params = []
-        for p in raw_params:
-            if isinstance(p, dict) and "type" in p:
-                # Import Param here to avoid circular import at module level
-                params.append(Param(type=p["type"], index=p["index"]))
-            else:
-                # Raw integer or literal
-                params.append(Param(type="lit", index=p) if isinstance(p, int) else p)
-        
+    def from_dict(cls, data: Dict[str, Any]) -> "Operation":
+        parsed_params: List[Param] = []
+        for raw in data.get("params", []):
+            parsed_params.append(Param.from_dict(raw))
         return cls(
             opcode=data["opcode"],
-            flags=data.get("flags", []),
-            params=params
+            flags=list(data.get("flags", [])),
+            params=parsed_params,
         )
 
 
 @dataclass
-class Script:
-    """A script with identifier and operations."""
+class ScriptDefinition:
+    """scripts.txt record in IR form."""
+
     id: str
     operations: List[Operation] = field(default_factory=list)
-    
-    def to_dict(self) -> dict:
+
+    def to_dict(self) -> Dict[str, Any]:
         return {
             "id": self.id,
-            "operations": [op.to_dict() for op in self.operations]
+            "operations": [op.to_dict() for op in self.operations],
         }
-    
+
     @classmethod
-    def from_dict(cls, data: dict) -> "Script":
+    def from_dict(cls, data: Dict[str, Any]) -> "ScriptDefinition":
         return cls(
             id=data["id"],
-            operations=[Operation.from_dict(op) for op in data.get("operations", [])]
+            operations=[Operation.from_dict(op) for op in data.get("operations", [])],
         )
 
 
 @dataclass
-class ScriptsFile:
-    """Container for all scripts from scripts.txt"""
+class ModuleDocument:
+    """Generic module file IR.
+
+    Example kinds: scripts, items, troops, mission_templates, dialogs, ...
+    """
+
+    kind: str
+    source_file: str
+    version: int
+    header: str
+    records: List[Dict[str, Any]] = field(default_factory=list)
+    metadata: Dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "kind": self.kind,
+            "source_file": self.source_file,
+            "version": self.version,
+            "header": self.header,
+            "records": self.records,
+            "metadata": self.metadata,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "ModuleDocument":
+        return cls(
+            kind=data["kind"],
+            source_file=data["source_file"],
+            version=data["version"],
+            header=data.get("header", ""),
+            records=list(data.get("records", [])),
+            metadata=dict(data.get("metadata", {})),
+        )
+
+
+@dataclass
+class ScriptsDocument:
+    """Typed scripts module document."""
+
     version: int = 1
-    scripts: List[Script] = field(default_factory=list)
-    
-    def to_dict(self) -> dict:
+    scripts: List[ScriptDefinition] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, Any]:
         return {
             "version": self.version,
-            "scripts": [s.to_dict() for s in self.scripts]
+            "scripts": [script.to_dict() for script in self.scripts],
         }
-    
+
     @classmethod
-    def from_dict(cls, data: dict) -> "ScriptsFile":
+    def from_dict(cls, data: Dict[str, Any]) -> "ScriptsDocument":
         return cls(
             version=data.get("version", 1),
-            scripts=[Script.from_dict(s) for s in data.get("scripts", [])]
+            scripts=[ScriptDefinition.from_dict(s) for s in data.get("scripts", [])],
         )
-    
+
+    def to_module_document(self) -> ModuleDocument:
+        return ModuleDocument(
+            kind="scripts",
+            source_file="scripts.txt",
+            version=self.version,
+            header=f"scriptsfile version {self.version}",
+            records=[s.to_dict() for s in self.scripts],
+        )
+
+    @classmethod
+    def from_module_document(cls, doc: ModuleDocument) -> "ScriptsDocument":
+        if doc.kind != "scripts":
+            raise ValueError(f"Expected scripts module, got '{doc.kind}'")
+        return cls(
+            version=doc.version,
+            scripts=[ScriptDefinition.from_dict(r) for r in doc.records],
+        )
+
     def to_json(self, indent: int = 2) -> str:
         return json.dumps(self.to_dict(), indent=indent)
-    
+
     @classmethod
-    def from_json(cls, json_str: str) -> "ScriptsFile":
+    def from_json(cls, json_str: str) -> "ScriptsDocument":
         return cls.from_dict(json.loads(json_str))
-    
+
     def save(self, path: str) -> None:
-        with open(path, 'w', encoding='utf-8') as f:
+        with open(path, "w", encoding="utf-8") as f:
             f.write(self.to_json())
-    
+
     @classmethod
-    def load(cls, path: str) -> "ScriptsFile":
-        with open(path, 'r', encoding='utf-8') as f:
+    def load(cls, path: str) -> "ScriptsDocument":
+        with open(path, "r", encoding="utf-8") as f:
+            return cls.from_json(f.read())
+
+
+@dataclass
+class TextEntry:
+    """Unified text resource entry."""
+
+    id: str
+    value: str
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "value": self.value,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "TextEntry":
+        return cls(
+            id=data["id"],
+            value=data["value"],
+        )
+
+
+@dataclass
+class TextResourcesDocument:
+    """Typed text document with optional quick-string merge behavior."""
+
+    strings_version: int = 1
+    quick_strings_version: int = 1
+    merge_quick_strings: bool = True
+    entries: List[TextEntry] = field(default_factory=list)
+    text_variables: Dict[str, str] = field(default_factory=dict)  # name -> entry id
+    warnings: List[str] = field(default_factory=list)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "strings_version": self.strings_version,
+            "quick_strings_version": self.quick_strings_version,
+            "merge_quick_strings": self.merge_quick_strings,
+            "entries": [entry.to_dict() for entry in self.entries],
+            "text_variables": dict(self.text_variables),
+            "warnings": list(self.warnings),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "TextResourcesDocument":
+        return cls(
+            strings_version=data.get("strings_version", 1),
+            quick_strings_version=data.get("quick_strings_version", 1),
+            merge_quick_strings=data.get("merge_quick_strings", True),
+            entries=[TextEntry.from_dict(entry) for entry in data.get("entries", [])],
+            text_variables=dict(data.get("text_variables", {})),
+            warnings=list(data.get("warnings", [])),
+        )
+
+    def to_module_document(self) -> ModuleDocument:
+        return ModuleDocument(
+            kind="texts",
+            source_file="strings.txt+quick_strings.txt",
+            version=self.strings_version,
+            header=f"stringsfile version {self.strings_version}",
+            records=[entry.to_dict() for entry in self.entries],
+            metadata={
+                "quick_strings_version": self.quick_strings_version,
+                "merge_quick_strings": self.merge_quick_strings,
+                "text_variables": dict(self.text_variables),
+                "warnings": list(self.warnings),
+            },
+        )
+
+    @classmethod
+    def from_module_document(cls, doc: ModuleDocument) -> "TextResourcesDocument":
+        if doc.kind != "texts":
+            raise ValueError(f"Expected texts module, got '{doc.kind}'")
+        return cls(
+            strings_version=doc.version,
+            quick_strings_version=doc.metadata.get("quick_strings_version", 1),
+            merge_quick_strings=doc.metadata.get("merge_quick_strings", True),
+            entries=[TextEntry.from_dict(record) for record in doc.records],
+            text_variables=dict(doc.metadata.get("text_variables", {})),
+            warnings=list(doc.metadata.get("warnings", [])),
+        )
+
+    def resolve(self, token: str) -> Dict[str, str]:
+        """Resolve a text token to either a literal or id reference.
+
+        - `{=!}hello world` -> {"kind": "literal", "value": "hello world"}
+        - `str_example`      -> {"kind": "id", "id": "example"}
+        - `qstr_example`     -> {"kind": "id", "id": "!example"}
+        """
+        if token.startswith("{=!}"):
+            return {"kind": "literal", "value": token[len("{=!}") :]}
+        if token.startswith("str_"):
+            return {"kind": "id", "id": token[4:]}
+        if token.startswith("qstr_"):
+            return {"kind": "id", "id": f"!{token[5:]}"}
+        return {"kind": "id", "id": token}
+
+    @staticmethod
+    def _sanitize_string_stem(stem: str) -> str:
+        value = stem.strip().lower()
+        if value.startswith("str_"):
+            value = value[4:]
+        elif value.startswith("qstr_"):
+            value = value[5:]
+        if value.startswith("!"):
+            value = value[1:]
+        value = re.sub(r"[^a-z0-9_]+", "_", value)
+        value = re.sub(r"_+", "_", value).strip("_")
+        return value or "auto"
+
+    @staticmethod
+    def _split_localized_value(raw: str) -> tuple[Optional[str], str]:
+        """Split localized text syntax.
+
+        Supported forms:
+        - "{=my_id}Some text"
+        - "{=!temp_note}Some text"  -> treated as temporary literal
+        - "Some text"               -> treated as temporary literal
+        """
+        match = re.match(r"^\{=([^}]*)\}(.*)$", raw, flags=re.DOTALL)
+        if not match:
+            return None, raw
+        return match.group(1).strip(), match.group(2)
+
+    def _find_entry(self, entry_id: str) -> Optional[TextEntry]:
+        for entry in self.entries:
+            if entry.id == entry_id:
+                return entry
+        return None
+
+    def to_module_text_token(self, entry_id: str) -> str:
+        """Convert a text entry to module-system level token.
+
+        Rules:
+        - canonical strings (`id`) -> `str_<id>`
+        - quick-origin entries (`!id`) in split mode -> `qstr_<id>`
+        - quick-origin entries (`!id`) in merged mode -> `{=!}<text>`
+        """
+        entry = self._find_entry(entry_id)
+        if entry is None:
+            raise KeyError(f"Unknown text entry id: '{entry_id}'")
+
+        if entry.id.startswith("!"):
+            if self.merge_quick_strings:
+                return f"{{=!}}{entry.value}"
+            return f"qstr_{entry.id[1:]}"
+
+        return f"str_{entry.id}"
+
+    def register_string_id(self, preferred_id: str, value: str) -> str:
+        """Register localized string id with collision handling.
+
+        If the same id already exists with a different value, suffix `_1`, `_2`, ...
+        and add a warning.
+        """
+        base_id = self._sanitize_string_stem(preferred_id)
+
+        existing = self._find_entry(base_id)
+        if existing is None:
+            self.entries.append(
+                TextEntry(
+                    id=base_id,
+                    value=value,
+                )
+            )
+            return base_id
+        if existing.value == value:
+            return base_id
+
+        suffix = 1
+        while True:
+            candidate = f"{base_id}_{suffix}"
+            existing_candidate = self._find_entry(candidate)
+            if existing_candidate is None:
+                self.entries.append(
+                    TextEntry(
+                        id=candidate,
+                        value=value,
+                    )
+                )
+                self.warnings.append(
+                    f"Localization id collision for 'str_{base_id}'. "
+                    f"Added '{candidate}' for different text."
+                )
+                return candidate
+            if existing_candidate.value == value:
+                return candidate
+            suffix += 1
+
+    def resolve_localized_text(self, raw: str) -> Dict[str, str]:
+        """Resolve localized input text using Interlay text rules.
+
+        Returns:
+        - {"kind": "id", "id": "..."} for `{=my_id}...` entries
+        - {"kind": "literal", "value": "..."} for temp/ignored entries
+        """
+        key, body = self._split_localized_value(raw)
+        if key is None:
+            return {"kind": "literal", "value": body}
+        if key == "" or key.startswith("!"):
+            return {"kind": "literal", "value": body}
+
+        resolved_id = self.register_string_id(key, body)
+        return {"kind": "id", "id": resolved_id}
+
+    def define_text_variable(self, name: str, value: str) -> str:
+        """Create/update a text variable represented as quick-style `!id`."""
+        stem = self._sanitize_string_stem(name)
+        entry_id = f"!qvar_{stem}"
+        self.text_variables[name] = entry_id
+
+        for entry in self.entries:
+            if entry.id == entry_id:
+                entry.value = value
+                return entry_id
+
+        self.entries.append(
+            TextEntry(
+                id=entry_id,
+                value=value,
+            )
+        )
+        return entry_id
+
+    def to_json(self, indent: int = 2) -> str:
+        return json.dumps(self.to_dict(), indent=indent)
+
+    @classmethod
+    def from_json(cls, json_str: str) -> "TextResourcesDocument":
+        return cls.from_dict(json.loads(json_str))
+
+    def save(self, path: str) -> None:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(self.to_json())
+
+    @classmethod
+    def load(cls, path: str) -> "TextResourcesDocument":
+        with open(path, "r", encoding="utf-8") as f:
+            return cls.from_json(f.read())
+
+
+@dataclass
+class ModuleBundle:
+    """Top-level IR container for multiple module files."""
+
+    schema: str = "interlay.ir1"
+    modules: Dict[str, ModuleDocument] = field(default_factory=dict)
+
+    def upsert(self, module: ModuleDocument) -> None:
+        self.modules[module.kind] = module
+
+    def get(self, kind: str) -> Optional[ModuleDocument]:
+        return self.modules.get(kind)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "schema": self.schema,
+            "modules": {kind: mod.to_dict() for kind, mod in self.modules.items()},
+        }
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "ModuleBundle":
+        modules: Dict[str, ModuleDocument] = {}
+        for kind, raw in data.get("modules", {}).items():
+            modules[kind] = ModuleDocument.from_dict(raw)
+        return cls(schema=data.get("schema", "interlay.ir1"), modules=modules)
+
+    def to_json(self, indent: int = 2) -> str:
+        return json.dumps(self.to_dict(), indent=indent)
+
+    @classmethod
+    def from_json(cls, json_str: str) -> "ModuleBundle":
+        return cls.from_dict(json.loads(json_str))
+
+    def save(self, path: str) -> None:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(self.to_json())
+
+    @classmethod
+    def load(cls, path: str) -> "ModuleBundle":
+        with open(path, "r", encoding="utf-8") as f:
             return cls.from_json(f.read())
 
 
 def decode_opcode(raw_opcode: int) -> tuple[int, List[str]]:
-    """Extract base opcode and flags from raw opcode integer.
-    
-    Returns:
-        (base_opcode, [flags])
-    """
-    flags = []
+    flags: List[str] = []
     if raw_opcode & FLAG_THIS_OR_NEXT:
         flags.append("this_or_next")
     if raw_opcode & FLAG_NEG:
         flags.append("neg")
-    base_opcode = raw_opcode & OPCODE_MASK
-    return base_opcode, flags
+    return raw_opcode & OPCODE_MASK, flags
 
 
 def encode_opcode(base_opcode: int, flags: List[str]) -> int:
-    """Encode base opcode and flags into raw opcode integer."""
     raw = base_opcode
     if "this_or_next" in flags:
         raw |= FLAG_THIS_OR_NEXT
@@ -172,100 +509,49 @@ def encode_opcode(base_opcode: int, flags: List[str]) -> int:
     return raw
 
 
-# --- Parameter Type Resolution ---
-
-@dataclass
-class Param:
-    """A typed parameter (e.g., local[0], reg[5], item[12])."""
-    type: str   # "local", "reg", "item", etc., or "lit" for literal
-    index: int  # The index value
-    
-    def to_dict(self) -> dict:
-        return {"type": self.type, "index": self.index}
-    
-    @classmethod
-    def from_dict(cls, data: Union[dict, int]) -> "Param":
-        if isinstance(data, int):
-            return cls(type="lit", index=data)
-        return cls(type=data["type"], index=data["index"])
-    
-    def __repr__(self):
-        if self.type == "lit":
-            return str(self.index)
-        return f"{self.type}[{self.index}]"
-
-
 def decode_param(raw: int) -> Param:
-    """Decode a raw parameter integer into a typed Param.
-    
-    The game uses 56-bit values for the index portion, with upper 8 bits as tag.
-    For literals (tag=0), large values with bit 55 set are negative numbers.
-    Plain small negative values in the file are also literals.
-    
-    Examples:
-        1224979098644774912 -> Param("local", 0)   # tag=17, index=0
-        72057594037927936   -> Param("reg", 0)     # tag=1, index=0
-        42                  -> Param("lit", 42)    # plain positive literal
-        -1                  -> Param("lit", -1)    # plain negative literal
-        -500                -> Param("lit", -500)  # plain negative literal
-        72057594037927935   -> Param("lit", -1)    # 0xffffffffffffff = -1 signed
-    """
-    # Small negative values are plain negative literals
-    # These are values like -1, -500, -10000 written directly in scripts.txt
     if raw < 0 and raw >= -(1 << 55):
         return Param(type="lit", index=raw)
-    
-    # Handle large negative values (typed references with negative indices)
+
     if raw < -(1 << 55):
         unsigned = raw & 0xFFFFFFFFFFFFFFFF
         tag = unsigned >> OP_NUM_VALUE_BITS
         index = unsigned & PARAM_INDEX_MASK
-        # Convert index to signed
         if index >= (1 << 55):
-            index = index - (1 << 56)
-        type_name = PARAM_TAGS.get(tag, f"unk{tag}")
-        return Param(type=type_name, index=index)
-    
-    # Positive values
+            index -= (1 << 56)
+        return Param(type=PARAM_TAGS.get(tag, f"unk{tag}"), index=index)
+
     tag = raw >> OP_NUM_VALUE_BITS
-    
-    # Tag 0 means literal
     if tag == 0:
-        # Check if this is a negative literal encoded as large positive
         if raw >= (1 << 55):
-            signed_val = raw - (1 << 56)
-            return Param(type="lit", index=signed_val)
+            return Param(type="lit", index=raw - (1 << 56))
         return Param(type="lit", index=raw)
-    
-    # Typed reference
+
     index = raw & PARAM_INDEX_MASK
-    # Convert index to signed if high bit set
     if index >= (1 << 55):
-        index = index - (1 << 56)
-    
-    type_name = PARAM_TAGS.get(tag, f"unk{tag}")
-    return Param(type=type_name, index=index)
+        index -= (1 << 56)
+    return Param(type=PARAM_TAGS.get(tag, f"unk{tag}"), index=index)
 
 
 def encode_param(param: Param) -> int:
-    """Encode a typed Param back into a raw integer."""
     if param.type == "lit":
         return param.index
-    
-    # Handle unknown types (unkNN)
+
     if param.type.startswith("unk"):
         tag = int(param.type[3:])
     else:
         tag = TAG_FROM_NAME.get(param.type, 0)
-    
     return (tag << OP_NUM_VALUE_BITS) | param.index
 
 
 def decode_params(params: List[int]) -> List[Param]:
-    """Decode a list of raw parameter integers."""
     return [decode_param(p) for p in params]
 
 
 def encode_params(params: List[Param]) -> List[int]:
-    """Encode a list of typed Params back to raw integers."""
     return [encode_param(p) for p in params]
+
+
+# Legacy names kept as aliases while the rest of the codebase migrates.
+Script = ScriptDefinition
+ScriptsFile = ScriptsDocument

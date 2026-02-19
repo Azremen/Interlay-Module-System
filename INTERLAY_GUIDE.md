@@ -30,10 +30,10 @@ python -m src.gui.app
 ### GUI Workflow
 
 1. **Create Project**: Click "Create Project" and choose:
-   - **From IR0 JSON**: If you already have an `ir0.json` file.
+   - **From IR0 JSON**: If you already have a `scripts.json` file.
    - **From TXT (⚠️)**: If you're starting from a game module's `scripts.txt`. This will decompile it for you.
 
-2. **Transpile**: Once your project has an `ir0.json`, click **"Transpile → Python"** to generate editable Python scripts in `src/scripts/`.
+2. **Transpile**: Once your project has a `scripts.json`, click **"Transpile → Python"** to generate editable Python scripts in `src/scripts/`.
 
 3. **Edit**: Modify the Python scripts in your favorite code editor. The `interlay` runtime library is automatically copied to your project's `src/` folder.
 
@@ -52,7 +52,7 @@ When you create a project via the GUI, the following folder structure is created
 ```text
 /MyModProject
   /input/       # (Optional) Raw TXT files if starting from game files
-  /ir0/         # Intermediate JSON (ir0.json, compiled_ir0.json)
+  /ir0/         # Intermediate JSON (scripts.json, texts.json)
   /src/
     /interlay/  # Runtime library (auto-copied)
     /scripts/   # Your Python script classes
@@ -105,27 +105,27 @@ If you prefer command-line tools, here are the core commands:
 python -m src.decompiler.scripts <input.txt> <output.json>
 
 # Transpile IR0 → Python
-python -m src.transpiler.scripts <ir0.json> <output_dir/>
+python -m src.transpiler.scripts <scripts.json> <output_dir/>
 
 # Compile Python → IR0
-python -m src.compiler.scripts_py <scripts_folder> <output_ir0.json>
+python -m src.compiler.scripts_py <scripts_folder> <output_scripts.json>
 
 # Build IR0 → TXT
-python -m src.compiler.scripts <ir0.json> <output.txt>
+python -m src.compiler.scripts <scripts.json> <output.txt>
 ```
 
 ### Example for Multi-Project Setup
 
 ```powershell
 # Decompile
-python -m src.decompiler.scripts projects/MyMod/input/scripts.txt projects/MyMod/ir0/ir0.json
+python -m src.decompiler.scripts projects/MyMod/input/scripts.txt projects/MyMod/ir0/scripts.json
 
 # Transpile
-python -m src.transpiler.scripts projects/MyMod/ir0/ir0.json projects/MyMod/src/
+python -m src.transpiler.scripts projects/MyMod/ir0/scripts.json projects/MyMod/src/
 
 # Compile
-python -m src.compiler.scripts_py projects/MyMod/src/scripts projects/MyMod/ir0/compiled_ir0.json
+python -m src.compiler.scripts_py projects/MyMod/src/scripts projects/MyMod/ir0/scripts.json
 
 # Build
-python -m src.compiler.scripts projects/MyMod/ir0/compiled_ir0.json projects/MyMod/output/scripts.txt
+python -m src.compiler.scripts projects/MyMod/ir0/scripts.json projects/MyMod/output/scripts.txt
 ```

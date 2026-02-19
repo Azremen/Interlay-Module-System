@@ -95,11 +95,11 @@ def format_param(
         var_imports.add('reg')
         return f'reg.r{index}', var_imports, ref_imports
     elif ptype == 'script' and script_map and index in script_map:
-        # Resolve script reference by ClassName
+        # Resolve script reference by filename-derived alias.
         script_id = script_map[index]
-        class_name = ''.join(word.capitalize() for word in script_id.split('_'))
-        ref_imports.add(f'script::{script_id}::{class_name}')
-        return class_name, var_imports, ref_imports
+        alias = f'script_ref_{script_id}'
+        ref_imports.add(f'script::{script_id}::{alias}')
+        return alias, var_imports, ref_imports
     else:
         # Entity reference - map to manager name
         manager = ENTITY_MANAGERS.get(ptype, ptype)
@@ -308,8 +308,6 @@ class ScriptTranspiler:
         
         op_names, var_imports, ref_imports, logic_imports = self.analyze_script(script)
         
-        class_name = ''.join(word.capitalize() for word in script_id.split('_'))
-        
         lines = [
             '"""',
             f'Script: {script_id}',
@@ -357,7 +355,7 @@ class ScriptTranspiler:
         lines.extend([
             '',
             '',
-            f'class {class_name}(Script):',
+            'class ScriptImpl(Script):',
             f'    """Script: {script_id}"""',
             f'    ID: int = {script.get("index", -1)}',
             '',
@@ -366,8 +364,8 @@ class ScriptTranspiler:
         
         # Add local script imports to avoid circular dependencies
         if script_refs:
-            for s_id, s_class in sorted(script_refs):
-                lines.append(f'        from .script_{s_id} import {s_class}')
+            for s_id, s_alias in sorted(script_refs):
+                lines.append(f'        from .{s_id} import ScriptImpl as {s_alias}')
             lines.append('')
         
         if not operations:
@@ -399,7 +397,7 @@ class ScriptTranspiler:
         for idx, script in enumerate(scripts):
             script_id = script.get('id', 'unknown')
             script['index'] = idx  # Inject index
-            filename = f'script_{script_id}.py'
+            filename = f'{script_id}.py'
             
             content = self.transpile_script(script)
             
@@ -416,8 +414,8 @@ class ScriptTranspiler:
         """Create __init__.py for the scripts package."""
         lines = ['"""Generated script modules."""', '']
         for name in script_names[:50]:
-            class_name = ''.join(word.capitalize() for word in name.split('_'))
-            lines.append(f'from .script_{name} import {class_name}')
+            alias = ''.join(part.capitalize() for part in name.split('_'))
+            lines.append(f'from .{name} import ScriptImpl as {alias}')
         if len(script_names) > 50:
             lines.append(f'# ... and {len(script_names) - 50} more scripts')
         lines.append('')
