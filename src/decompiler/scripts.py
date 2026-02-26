@@ -5,11 +5,7 @@ Parses compiled scripts.txt and outputs scripts IR JSON with symbolized ids.
 """
 
 import re
-from pathlib import Path
 from typing import List, Iterator
-
-# Add parent to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from src.ir0 import ScriptsFile, Script, Operation, decode_opcode, decode_params
 from src.decompiler.symbols import ModuleLookup

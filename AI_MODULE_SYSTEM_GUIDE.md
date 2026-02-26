@@ -26,7 +26,6 @@ If docs and code disagree, trust code.
 
 ## IR Models (Current)
 
-- `ModuleBundle`: top-level container (`schema = "interlay.ir1"`)
 - `ModuleDocument`: generic module document (`kind`, `source_file`, `version`, `records`, `metadata`)
 - `ScriptsDocument`: typed scripts document
 - `TextResourcesDocument`: typed text document

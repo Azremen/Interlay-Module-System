@@ -4,7 +4,6 @@ Full module decompile orchestrator.
 Produces a consistent IR output set from a module txt folder:
 - scripts.json
 - texts.json
-- module_bundle.json
 """
 
 from __future__ import annotations
@@ -16,14 +15,13 @@ from pathlib import Path
 from src.decompiler.scripts import ScriptsDecompiler
 from src.decompiler.symbols import ModuleLookup
 from src.decompiler.texts import TextResourcesDecompiler
-from src.ir0 import ModuleBundle, ScriptsDocument, TextResourcesDocument
+from src.ir0 import ScriptsDocument
 
 
 @dataclass
 class ModuleDecompileResult:
     scripts_path: Path
     texts_path: Path
-    bundle_path: Path
     scripts_count: int
     texts_count: int
 
@@ -50,7 +48,6 @@ class ModuleDecompiler:
 
         scripts_path = out_dir / "scripts.json"
         texts_path = out_dir / "texts.json"
-        bundle_path = out_dir / "module_bundle.json"
 
         # 1) Texts first (scripts decompile needs symbol tables to resolve ids)
         text_doc = TextResourcesDecompiler(lookup=self.lookup).decompile_module_folder(
@@ -63,16 +60,9 @@ class ModuleDecompiler:
         scripts_doc = ScriptsDecompiler(lookup=self.lookup)
         scripts_doc.decompile_file(str(scripts_txt), str(scripts_path))
 
-        # 3) Bundle snapshot
-        bundle = ModuleBundle()
-        bundle.upsert(ScriptsDocument.load(str(scripts_path)).to_module_document())
-        bundle.upsert(TextResourcesDocument.load(str(texts_path)).to_module_document())
-        bundle.save(str(bundle_path))
-
         return ModuleDecompileResult(
             scripts_path=scripts_path,
             texts_path=texts_path,
-            bundle_path=bundle_path,
             scripts_count=len(ScriptsDocument.load(str(scripts_path)).scripts),
             texts_count=len(text_doc.entries),
         )
@@ -98,7 +88,6 @@ def main() -> None:
 
     print(f"Scripts IR: {result.scripts_path} ({result.scripts_count} scripts)")
     print(f"Texts IR:   {result.texts_path} ({result.texts_count} entries)")
-    print(f"Bundle IR:  {result.bundle_path}")
 
 
 if __name__ == "__main__":
