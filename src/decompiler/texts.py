@@ -22,35 +22,30 @@ class TextResourcesDecompiler:
         lookup = self.lookup
         strings_version, strings_entries = lookup.parse_strings()
         quick_version, quick_entries = lookup.parse_quick_strings()
+        first_quick_line = lookup.lines('quick_strings.txt')[0].strip()
+        quick_header = first_quick_line.split()[0] if ' version ' in first_quick_line else None
 
         seen_ids = set()
         merged: List[TextEntry] = []
 
         for entry in strings_entries:
-            if entry.id in seen_ids:
-                raise ValueError(f"Duplicate string id in strings.txt: '{entry.id}'")
+            if entry.key in seen_ids:
+                raise ValueError(f"Duplicate string id in strings.txt: '{entry.localization}'")
             merged.append(entry)
-            seen_ids.add(entry.id)
+            seen_ids.add(entry.key)
 
         for entry in quick_entries:
-            if entry.id in seen_ids:
+            if entry.key in seen_ids:
                 raise ValueError(
-                    f"Duplicate id across strings and quick_strings: '{entry.id}'"
+                    f"Duplicate id across strings and quick_strings: '{entry.key}'"
                 )
-            if merge_quick_strings:
-                merged.append(
-                    TextEntry(
-                        id=entry.id,
-                        value=entry.value,
-                    )
-                )
-            else:
-                merged.append(entry)
-            seen_ids.add(entry.id)
+            merged.append(entry)
+            seen_ids.add(entry.key)
 
         return TextResourcesDocument(
             strings_version=strings_version,
             quick_strings_version=quick_version,
+            quick_strings_header=quick_header,
             merge_quick_strings=merge_quick_strings,
             entries=merged,
         )

@@ -63,8 +63,9 @@ ENTITY_MANAGERS = {
 
 
 def format_param(
-    param: dict, 
-    script_map: Optional[Dict[int, str]] = None
+    param: dict | int,
+    script_map: Optional[Dict[int, str]] = None,
+    text_map: Optional[Dict[str, Tuple[str, str]]] = None,
 ) -> Tuple[str, Set[str], Set[str]]:
     """Format a typed parameter for Python output.
     
@@ -75,8 +76,10 @@ def format_param(
     Returns:
         Tuple of (formatted_string, var_imports, ref_imports)
         
-        For scripts, ref_imports contains "script::ScriptID".
+        Script and text imports carry tagged module/symbol descriptions.
     """
+    if isinstance(param, int):
+        return str(param), set(), set()
     ptype = param.get('type', 'lit')
     index = param.get('index', 0)
     pid = param.get('id')
@@ -96,16 +99,20 @@ def format_param(
         var_imports.add('reg')
         return f'reg.r{index}', var_imports, ref_imports
     elif ptype == 'script' and isinstance(pid, str):
-        alias = f'script_ref_{pid}'
+        alias = f'script_{pid}'
         ref_imports.add(f'script::{pid}::{alias}')
         return alias, var_imports, ref_imports
     elif ptype == 'script' and script_map and index in script_map:
         # Resolve script reference by filename-derived alias.
         script_id = script_map[index]
-        alias = f'script_ref_{script_id}'
+        alias = f'script_{script_id}'
         ref_imports.add(f'script::{script_id}::{alias}')
         return alias, var_imports, ref_imports
     elif ptype == 'string' and isinstance(pid, str):
+        if text_map and pid in text_map:
+            module, symbol = text_map[pid]
+            ref_imports.add(f'text::{module}::{symbol}')
+            return symbol, var_imports, ref_imports
         ref_imports.add('string')
         return f"string[{pid!r}]", var_imports, ref_imports
     else:
@@ -123,6 +130,7 @@ class ScriptTranspiler:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         # Map of index -> script_id built during transpilation
         self.script_map: Dict[int, str] = {}
+        self.text_map: Dict[str, Tuple[str, str]] = {}
         
     # Loop operations that open a block and require end_try (or handled as such)
     LOOP_OPS = {
@@ -158,14 +166,8 @@ class ScriptTranspiler:
             if 'this_or_next' in flags:
                 logic_imports.add('this_or_next')
             
-            for i, param in enumerate(op.get('params', [])):
-                # Special handling for call_script (opcode 1)
-                p_copy = param
-                if opcode == 1 and i == 0 and param.get('type') == 'lit':
-                     p_copy = param.copy()
-                     p_copy['type'] = 'script'
-                
-                _, vi, ri = format_param(p_copy, self.script_map)
+            for param in op.get('params', []):
+                _, vi, ri = format_param(param, self.script_map, self.text_map)
                 var_imports.update(vi)
                 ref_imports.update(ri)
         
@@ -183,13 +185,8 @@ class ScriptTranspiler:
         var_imports = set()
         ref_imports = set()
         
-        for i, p in enumerate(params):
-            p_copy = p
-            if opcode == 1 and i == 0 and p.get('type') == 'lit':
-                 p_copy = p.copy()
-                 p_copy['type'] = 'script'
-            
-            pstr, vi, ri = format_param(p_copy, self.script_map)
+        for p in params:
+            pstr, vi, ri = format_param(p, self.script_map, self.text_map)
             param_strs.append(pstr)
             var_imports.update(vi)
             ref_imports.update(ri)
@@ -219,9 +216,10 @@ class ScriptTranspiler:
             op_name = get_opcode_name(op.get('opcode', 0))
             
             # Handle control flow
-            if op_name == 'try_begin':
-                 lines.append(f'{indentation}with try_begin():')
-                 # Body of try_begin can stop at ELSE_TRY or END_TRY
+            if op_name == 'try_begin' or op_name in self.LOOP_OPS:
+                 code, _, _ = self.transpile_operation(op)
+                 lines.append(f'{indentation}with {code}:')
+                 # Both try_begin and loops can contain else_try branches.
                  block_lines, next_idx, reason = self.transpile_block(operations, i + 1, indentation + '    ', stop_on_else=True)
                  if not block_lines or all(line.strip().startswith('#') for line in block_lines):
                      lines.append(f'{indentation}    pass')
@@ -250,20 +248,6 @@ class ScriptTranspiler:
                      else:
                          break
                  
-                 continue
-            
-            elif op_name in self.LOOP_OPS:
-                 # Handle loop blocks (try_for_...)
-                 # Emit as 'with try_for_...(args):'
-                 code, _, _ = self.transpile_operation(op)
-                 lines.append(f'{indentation}with {code}:')
-                 
-                 # Loops are just blocks closed by end_try. They do not support else_try.
-                 block_lines, next_idx, _ = self.transpile_block(operations, i + 1, indentation + '    ', stop_on_else=False)
-                 if not block_lines or all(line.strip().startswith('#') for line in block_lines):
-                     lines.append(f'{indentation}    pass')
-                 lines.extend(block_lines)
-                 i = next_idx
                  continue
             
             elif op_name == 'else_try':
@@ -312,17 +296,18 @@ class ScriptTranspiler:
     def transpile_script(self, script: dict) -> str:
         """Convert a script to a Python class definition."""
         script_id = script.get('id', 'unknown')
-        operations = script.get('operations', [])
+        return self.transpile_class(
+            f'script_{script_id}', 'interlay.script', 'Script',
+            {'ID': str(script.get('index', -1))}, [('run', script.get('operations', []))],
+        )
+
+    def transpile_class(self, class_name, base_module, base_class, attributes, blocks,
+                        extra_imports=(), script_package='.'):
+        """Render script and trigger classes through one operation-source path."""
+        operations = [operation for _, block in blocks for operation in block]
+        op_names, var_imports, ref_imports, logic_imports = self.analyze_script({'operations': operations})
         
-        op_names, var_imports, ref_imports, logic_imports = self.analyze_script(script)
-        
-        lines = [
-            '"""',
-            f'Script: {script_id}',
-            'Generated from IR0',
-            '"""',
-            '',
-        ]
+        lines = []
         
         if op_names:
             sorted_ops = sorted(op_names)
@@ -341,46 +326,46 @@ class ScriptTranspiler:
         if var_imports:
             lines.append(f'from interlay.vars import {", ".join(sorted(var_imports))}')
             
-        # Base script import
-        lines.append('from interlay.script import Script')
+        lines.append(f'from {base_module} import {", ".join([base_class, *extra_imports])}')
         
         # Handle Entity Reference imports (excluding scripts which we import locally)
         other_refs = []
-        script_refs = []
+        text_refs = []
         
         for ref in ref_imports:
             if ref.startswith('script::'):
-                # Format: script::script_id::ClassName
-                parts = ref.split('::')
-                if len(parts) == 3:
-                    script_refs.append((parts[1], parts[2]))
+                continue  # Imported inside the method that references the script.
+            elif ref.startswith('text::'):
+                _, module, symbol = ref.split('::')
+                text_refs.append((module, symbol))
             else:
                 other_refs.append(ref)
         
         if other_refs:
             lines.append(f'from interlay.refs import {", ".join(sorted(other_refs))}')
+        for module, symbol in sorted(text_refs):
+            lines.append(f'from {module} import {symbol}')
         
         lines.extend([
             '',
             '',
-            'class ScriptImpl(Script):',
-            f'    """Script: {script_id}"""',
-            f'    ID: int = {script.get("index", -1)}',
-            '',
-            '    def run(self):',
+            f'class {class_name}({base_class}):',
         ])
-        
-        # Add local script imports to avoid circular dependencies
-        if script_refs:
+        for name, value in attributes.items():
+            lines.append(f'    {name} = {value}')
+        for method, block in blocks:
+            lines.extend(['', f'    def {method}(self):'])
+            _, _, method_refs, _ = self.analyze_script({'operations': block})
+            script_refs = [ref.split('::')[1:] for ref in method_refs if ref.startswith('script::')]
             for s_id, s_alias in sorted(script_refs):
-                lines.append(f'        from .{s_id} import ScriptImpl as {s_alias}')
-            lines.append('')
-        
-        if not operations:
-            lines.append('        pass')
-        else:
-            block_lines, _, _ = self.transpile_block(operations, 0, '        ')
-            lines.extend(block_lines)
+                lines.append(f'        from {script_package}{s_id} import {s_alias}')
+            if script_refs:
+                lines.append('')
+            if not block:
+                lines.append('        pass')
+            else:
+                block_lines, _, _ = self.transpile_block(block, 0, '        ')
+                lines.extend(block_lines)
         
         lines.append('')
         return '\n'.join(lines)
@@ -391,6 +376,11 @@ class ScriptTranspiler:
             data = json.load(f)
         
         scripts = data.get('scripts', [])
+        self.text_map.clear()
+        texts_path = Path(ir0_path).parent / 'texts.json'
+        if texts_path.exists():
+            from src.transpiler.texts import TextTranspiler
+            self.text_map = TextTranspiler(str(self.output_dir)).transpile_file(str(texts_path))
         
         # Phase 1: Build script map
         self.script_map.clear()
@@ -417,13 +407,18 @@ class ScriptTranspiler:
         
         self._create_scripts_init(scripts_dir, script_names)
         print(f'Transpiled {len(scripts)} scripts to {scripts_dir}')
+        if any((Path(ir0_path).parent / f'{kind}.json').exists() for kind in ('simple_triggers', 'triggers')):
+            from src.transpiler.triggers import TriggerTranspiler
+            triggers = TriggerTranspiler(str(self.output_dir))
+            triggers.script_map = self.script_map.copy()
+            triggers.text_map = self.text_map.copy()
+            triggers.transpile_documents(Path(ir0_path).parent)
     
     def _create_scripts_init(self, scripts_dir: Path, script_names: List[str]) -> None:
         """Create __init__.py for the scripts package."""
         lines = ['"""Generated script modules."""', '']
         for name in script_names[:50]:
-            alias = ''.join(part.capitalize() for part in name.split('_'))
-            lines.append(f'from .{name} import ScriptImpl as {alias}')
+            lines.append(f'from .{name} import script_{name}')
         if len(script_names) > 50:
             lines.append(f'# ... and {len(script_names) - 50} more scripts')
         lines.append('')

@@ -4,17 +4,19 @@ Full module decompile orchestrator.
 Produces a consistent IR output set from a module txt folder:
 - scripts.json
 - texts.json
+- simple_triggers.json / triggers.json when those source files exist
 """
 
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from src.decompiler.scripts import ScriptsDecompiler
 from src.decompiler.symbols import ModuleLookup
 from src.decompiler.texts import TextResourcesDecompiler
+from src.decompiler.triggers import TriggersDecompiler
 from src.ir0 import ScriptsDocument
 
 
@@ -24,6 +26,7 @@ class ModuleDecompileResult:
     texts_path: Path
     scripts_count: int
     texts_count: int
+    trigger_counts: dict[str, int] = field(default_factory=dict)
 
 
 class ModuleDecompiler:
@@ -59,12 +62,22 @@ class ModuleDecompiler:
         scripts_txt = self.module_root / "scripts.txt"
         scripts_doc = ScriptsDecompiler(lookup=self.lookup)
         scripts_doc.decompile_file(str(scripts_txt), str(scripts_path))
+        script_ids = [script.id for script in scripts_doc.scripts_file.scripts]
+        trigger_counts = {}
+        for kind in ('simple_triggers', 'triggers'):
+            source = self.module_root / f'{kind}.txt'
+            if source.exists():
+                document = TriggersDecompiler(self.lookup).decompile_file(
+                    source, out_dir / f'{kind}.json', kind, script_ids,
+                )
+                trigger_counts[kind] = len(document.records)
 
         return ModuleDecompileResult(
             scripts_path=scripts_path,
             texts_path=texts_path,
             scripts_count=len(ScriptsDocument.load(str(scripts_path)).scripts),
             texts_count=len(text_doc.entries),
+            trigger_counts=trigger_counts,
         )
 
 
@@ -88,6 +101,8 @@ def main() -> None:
 
     print(f"Scripts IR: {result.scripts_path} ({result.scripts_count} scripts)")
     print(f"Texts IR:   {result.texts_path} ({result.texts_count} entries)")
+    for kind, count in result.trigger_counts.items():
+        print(f'{kind} IR: {Path(args.output_ir0_dir) / (kind + ".json")} ({count} triggers)')
 
 
 if __name__ == "__main__":

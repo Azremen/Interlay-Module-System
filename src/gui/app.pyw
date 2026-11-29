@@ -215,6 +215,10 @@ class InterlayApp:
             dest = Path(project_path) / 'ir0' / 'scripts.json'
             shutil.copy2(ir0_path, dest)
             self._log(f"Copied IR0 to {dest}")
+            texts_ir = Path(ir0_path).parent / 'texts.json'
+            if texts_ir.exists():
+                shutil.copy2(texts_ir, Path(project_path) / 'ir0' / 'texts.json')
+                self._log('Copied accompanying texts.json')
             self._set_project(project_path)
         except Exception as e:
             self._log(f"Failed to create project: {e}", 'error')
@@ -407,10 +411,9 @@ class InterlayApp:
         self._log("Building IR0 → TXT...", 'info')
         
         args = [
-            sys.executable, '-m', 'src.compiler.scripts',
-            str(ir0_path),
-            str(output_txt),
-            str(Path(self.project_path) / 'ir0' / 'texts.json')
+            sys.executable, '-m', 'src.compiler.module',
+            str(Path(self.project_path) / 'ir0'),
+            str(Path(self.project_path) / 'output'),
         ]
         
         def on_complete(success):
@@ -449,10 +452,9 @@ class InterlayApp:
             
             # Then build
             build_args = [
-                sys.executable, '-m', 'src.compiler.scripts',
-                str(ir0_path),
-                str(output_txt),
-                str(Path(self.project_path) / 'ir0' / 'texts.json')
+                sys.executable, '-m', 'src.compiler.module',
+                str(Path(self.project_path) / 'ir0'),
+                str(Path(self.project_path) / 'output'),
             ]
             
             def on_build_complete(success):

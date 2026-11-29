@@ -11,8 +11,9 @@ from typing import List, Dict, Any, Optional
 class CompilerContext:
     """Stores the state of a script recording session."""
     
-    def __init__(self, script_id: str):
+    def __init__(self, script_id: str, texts=None):
         self.script_id: str = script_id
+        self.texts = texts
         self.operations: List[Dict[str, Any]] = []
         self.active_flags: List[str] = []
         self.next_op_flags: List[str] = []
@@ -95,12 +96,28 @@ def record_op(opcode_name: str, *args):
         # Convert VarRef and Entity objects (and classes) to IR0 parameter dicts
         processed_params = []
         for p in args:
-            if hasattr(p, 'to_ir0'):
+            if isinstance(p, str):
+                if ctx.texts is None:
+                    raise ValueError('Inline text requires a project text document')
+                resolved = ctx.texts.resolve_localized_text(p)
+                if resolved['kind'] == 'id':
+                    key = resolved['id']
+                else:
+                    key = ctx.texts.register_text('quick_string', resolved['value']).key
+                processed_params.append({'type': 'string', 'id': key})
+            elif hasattr(p, 'to_ir0'):
                 processed_params.append(p.to_ir0())
             elif isinstance(p, type) and hasattr(p, 'ID'):
                 # Handle script/entity classes passed as parameters
-                # In IR0, these are often just literals (the ID)
-                processed_params.append({'type': 'lit', 'index': p.ID})
+                # Script references carry tag 13 in the game format.
+                from .script import Script
+                if issubclass(p, Script):
+                    script_id = p.__dict__.get('_interlay_script_id')
+                    if script_id is None:
+                        raise ValueError(f"Script class {p.__name__} was not discovered by the compiler")
+                    processed_params.append({'type': 'script', 'id': script_id})
+                else:
+                    processed_params.append({'type': 'lit', 'index': p.ID})
             else:
                 processed_params.append(p)
         

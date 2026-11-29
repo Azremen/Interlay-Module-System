@@ -12,13 +12,12 @@ Output format:
 """
 
 import sys
-import json
 from pathlib import Path
 
 # Add parent to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from src.ir0 import ScriptsFile, encode_opcode, encode_param, Param
+from src.ir0 import ScriptsFile, encode_opcode, encode_param, Param, TextResourcesDocument
 
 
 class ScriptsCompiler:
@@ -37,24 +36,11 @@ class ScriptsCompiler:
         p = Path(texts_json_path)
         if not p.exists():
             return
-        with open(p, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-        entries = data.get('entries', [])
-        s_idx = 0
-        q_idx = 0
-        for entry in entries:
-            rid = entry.get('id')
-            if not isinstance(rid, str):
-                continue
-            if rid.startswith('!'):
-                key = rid[1:]
-                if key not in self._qstring_to_index:
-                    self._qstring_to_index[key] = q_idx
-                    q_idx += 1
-            else:
-                if rid not in self._string_to_index:
-                    self._string_to_index[rid] = s_idx
-                    s_idx += 1
+        document = TextResourcesDocument.load(str(p))
+        document.allocate_ids()
+        for entry in document.entries:
+            table = self._qstring_to_index if entry.kind == 'quick_string' else self._string_to_index
+            table[entry.localization] = entry.id
 
     def load_script_map(self, scripts_file: ScriptsFile):
         self._script_to_index = {}
@@ -66,7 +52,7 @@ class ScriptsCompiler:
             if param.type == 'script' and isinstance(param.index, str):
                 if param.index not in self._script_to_index:
                     raise ValueError(f"Unknown script id: {param.index}")
-                return self._script_to_index[param.index]
+                return encode_param(Param('script', self._script_to_index[param.index]))
             if param.type == 'string' and isinstance(param.index, str):
                 rid = param.index
                 if rid.startswith('!'):
@@ -84,7 +70,7 @@ class ScriptsCompiler:
             if ptype == 'script' and isinstance(pindex, str):
                 if pindex not in self._script_to_index:
                     raise ValueError(f"Unknown script id: {pindex}")
-                return self._script_to_index[pindex]
+                return encode_param(Param('script', self._script_to_index[pindex]))
             if ptype == 'string' and isinstance(pindex, str):
                 if pindex.startswith('!'):
                     key = pindex[1:]
@@ -101,7 +87,7 @@ class ScriptsCompiler:
             if ptype == 'script':
                 if rid not in self._script_to_index:
                     raise ValueError(f"Unknown script id: {rid}")
-                return self._script_to_index[rid]
+                return encode_param(Param('script', self._script_to_index[rid]))
             if ptype == 'string':
                 if rid.startswith('!'):
                     key = rid[1:]

@@ -23,7 +23,7 @@ python -m src.gui.app
 | **Open Project**     | Open an existing Interlay project folder.                                     |
 | **Transpile â†’ Python**| Convert IR0 to editable Python scripts.                                      |
 | **Compile â†’ IR0**    | Compile your Python scripts back into IR0 format.                            |
-| **Build â†’ TXT**      | Build the final `scripts.txt` file for the game.                             |
+| **Build â†’ TXT**      | Export `scripts.txt`, `strings.txt`, and `quick_strings.txt` from IR.                             |
 | **Compile + Build**  | One-click to compile Python and build TXT in sequence.                       |
 | **Open Folder**      | Quickly open the `src/scripts/` folder in your file explorer.                |
 
@@ -35,13 +35,13 @@ python -m src.gui.app
 
 2. **Transpile**: Once your project has a `scripts.json`, click **"Transpile â†’ Python"** to generate editable Python scripts in `src/scripts/`.
 
-3. **Edit**: Modify the Python scripts in your favorite code editor. The `interlay` runtime library is automatically copied to your project's `src/` folder.
+3. **Edit**: Modify the Python scripts in your favorite code editor. The `interlay` runtime library is automatically copied to your project folder.
 
 4. **Compile + Build**: When you're ready, click **"Compile + Build"** to:
    - Compile your Python scripts back into IR0.
-   - Build the final `scripts.txt` into your `output/` folder.
+   - Export scripts and both text tables into your `output/` folder.
 
-5. **Deploy**: Copy `output/scripts.txt` to your Mount & Blade module folder.
+5. **Deploy**: Copy the three generated TXT files from `output/` to your module copy.
 
 ---
 
@@ -54,9 +54,10 @@ When you create a project via the GUI, the following folder structure is created
   /input/       # (Optional) Raw TXT files if starting from game files
   /ir0/         # Intermediate JSON (scripts.json, texts.json)
   /src/
-    /interlay/  # Runtime library (auto-copied)
     /scripts/   # Your Python script classes
-  /output/      # Final scripts.txt
+    /texts/     # String and QuickString declarations
+  /interlay/    # Runtime library (auto-copied)
+  /output/      # Scripts and both text tables
 ```
 
 ---
@@ -71,9 +72,7 @@ from interlay.logic import try_begin, else_try
 from interlay.vars import l, g
 from interlay.script import Script
 
-class GameEnableCheatMenu(Script):
-    """Script: game_enable_cheat_menu"""
-
+class script_game_enable_cheat_menu(Script):
     def run(self):
         store_script_param(l.input, 1)
         
@@ -111,7 +110,7 @@ python -m src.transpiler.scripts <scripts.json> <output_dir/>
 python -m src.compiler.scripts_py <scripts_folder> <output_scripts.json>
 
 # Build IR0 â†’ TXT
-python -m src.compiler.scripts <scripts.json> <output.txt> [texts.json]
+python -m src.compiler.module <project_ir0_dir> <output_dir>
 ```
 
 ### Example for Multi-Project Setup
@@ -127,6 +126,8 @@ python -m src.transpiler.scripts projects/MyMod/ir0/scripts.json projects/MyMod/
 python -m src.compiler.scripts_py projects/MyMod/src/scripts projects/MyMod/ir0/scripts.json
 
 # Build
-python -m src.compiler.scripts projects/MyMod/ir0/scripts.json projects/MyMod/output/scripts.txt projects/MyMod/ir0/texts.json
+python -m src.compiler.module projects/MyMod/ir0 projects/MyMod/output
 ```
 
+
+For declaration fields, automatic quick strings, localization, and grouped text files, see the [Texts Guide](TEXTS_GUIDE.md). Python compilation updates canonical scripts/texts IR; TXT export remains a separate step.

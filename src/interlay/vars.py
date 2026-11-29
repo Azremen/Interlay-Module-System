@@ -6,6 +6,7 @@ Supports both index access (l[0]) and attribute access (l.local_0, l.agent_id).
 """
 
 import re
+from contextlib import contextmanager
 from typing import Union, Dict
 
 
@@ -137,6 +138,16 @@ class LocalVars(VarManager):
     """
     def __init__(self):
         super().__init__('local', 'local')
+
+    @contextmanager
+    def scope(self):
+        """Allocate locals for one recorded block without leaking into another."""
+        previous = self._by_index, self._by_name, self._name_to_index, self._next_index
+        self._by_index, self._by_name, self._name_to_index, self._next_index = {}, {}, {}, 0
+        try:
+            yield self
+        finally:
+            self._by_index, self._by_name, self._name_to_index, self._next_index = previous
 
 
 class GlobalVars(VarManager):

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-from src.ir0 import TextEntry
+from src.ir0 import TextEntry, decode_text_value
 
 
 _STRINGS_HEADER_RE = re.compile(r"^stringsfile version (\d+)$")
@@ -84,7 +84,7 @@ class ModuleLookup:
         for line in lines[2:]:
             sid, sval = _parse_text_line(line, "strings.txt")
             sid = _strip_prefix(sid, "str_")
-            entries.append(TextEntry(id=sid, value=sval))
+            entries.append(TextEntry(id=len(entries), localization=sid, value=decode_text_value(sval)))
 
         if len(entries) != expected_count:
             raise ValueError(
@@ -121,7 +121,8 @@ class ModuleLookup:
         for line in lines[body_start:]:
             qid, qval = _parse_text_line(line, "quick_strings.txt")
             qid = _strip_prefix(qid, "qstr_")
-            entries.append(TextEntry(id=f"!{qid}", value=qval))
+            entries.append(TextEntry(id=len(entries), localization=qid,
+                                     value=decode_text_value(qval), kind="quick_string"))
 
         if len(entries) != expected_count:
             raise ValueError(
@@ -134,8 +135,8 @@ class ModuleLookup:
 
     def string_ids(self) -> List[str]:
         _, entries = self.parse_strings()
-        return [entry.id for entry in entries]
+        return [entry.localization for entry in entries]
 
     def quick_string_ids(self) -> List[str]:
         _, entries = self.parse_quick_strings()
-        return [entry.id[1:] if entry.id.startswith("!") else entry.id for entry in entries]
+        return [entry.localization for entry in entries]

@@ -8,6 +8,9 @@ Provides the runtime environment for transpiled scripts:
 """
 
 from .vars import l, g, reg, L, G, VarRef
+from .text import String, QuickString
+from .script import OperationBlock, Script
+from .triggers import SimpleTrigger, Trigger
 from .logic import (
     n, this_or_next, try_begin, else_try,
     try_for_range, try_for_range_backwards, try_for_parties,
@@ -24,6 +27,8 @@ from .refs import (
 )
 
 __all__ = [
+    'OperationBlock', 'Script', 'SimpleTrigger', 'Trigger',
+    'String', 'QuickString',
     # Logic helpers
     'n', 'this_or_next', 'try_begin', 'else_try',
     'try_for_range', 'try_for_range_backwards', 'try_for_parties',
