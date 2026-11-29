@@ -56,6 +56,10 @@ ENTITY_FORMATS = {spec.kind: spec for spec in (
                  'src.compiler.menus:MenusCompiler', 'src.decompiler.menus:MenusDecompiler', 'src.transpiler.menus:MenusTranspiler'),
     EntityFormat('dialogues', 'conversation.txt', 2, 'Dialogue', None,
                  'src.compiler.dialogues:DialoguesCompiler', 'src.decompiler.dialogues:DialoguesDecompiler', 'src.transpiler.dialogues:DialoguesTranspiler'),
+    EntityFormat('sounds', 'sounds.txt', 3, 'Sound', 'sound',
+                 'src.compiler.sounds:SoundsCompiler', 'src.decompiler.sounds:SoundsDecompiler', 'src.transpiler.sounds:SoundsTranspiler'),
+    EntityFormat('animations', 'actions.txt', 1, 'Action', 'animation',
+                 'src.compiler.animations:AnimationsCompiler', 'src.decompiler.animations:AnimationsDecompiler', 'src.transpiler.animations:AnimationsTranspiler'),
 )}
 
 
@@ -82,10 +86,12 @@ SOURCE_PACKAGES = tuple(dict.fromkeys(spec.source_package for spec in PROJECT_FI
 
 BACKLOG = {
     'Simple tables': ('factions.txt', 'quests.txt', 'skills.txt', 'info_pages.txt', 'meshes.txt', 'music.txt'),
-    'Linked tables': ('sounds.txt', 'party_templates.txt', 'parties.txt', 'scenes.txt'),
-    'Larger structures': ('actions.txt', 'particle_systems.txt', 'skins.txt', 'postfx.txt'),
-    'Separate formats': ('map.txt', 'game_variables.txt'),
+    'Linked tables': ('party_templates.txt', 'parties.txt', 'scenes.txt'),
+    'Larger structures': ('particle_systems.txt', 'skins.txt', 'postfx.txt'),
+    'Separate formats': ('map.txt',),
 }
+
+OUT_OF_SCOPE = ('game_variables.txt',)
 
 
 @dataclass(frozen=True)

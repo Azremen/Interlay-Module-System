@@ -75,7 +75,7 @@ class RecordsPipelineTests(unittest.TestCase):
             ProjectCompiler(OPCODES).compile_directory(Path(str(root / 'src/scripts')).parent, Path(str(root / ir_name / 'scripts.json')).parent, scripts_filename=Path(str(root / ir_name / 'scripts.json')).name)
             export_module(str(root / ir_name), str(root / output_name))
 
-    def test_nine_registered_formats_roundtrip_with_cross_format_links(self):
+    def test_all_registered_formats_roundtrip_with_cross_format_links(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             module = root / 'input'
@@ -85,7 +85,9 @@ class RecordsPipelineTests(unittest.TestCase):
                              (2133, (1 << 56) | 1, (11 << 56) | 1),
                              (2133, (1 << 56) | 2, (21 << 56) | 1),
                              (2133, (1 << 56) | 3, (20 << 56) | 1),
-                             (2133, (1 << 56) | 4, (4 << 56) | 1))
+                             (2133, (1 << 56) | 4, (4 << 56) | 1),
+                             (2133, (1 << 56) | 5, (16 << 56) | 1),
+                             (2133, (1 << 56) | 6, (25 << 56) | 1))
             full = '-19.000000 0.000000 0.000000 0 ' + linked_ops
             simple = '-60.000000 ' + linked_ops
             expected['mission_templates.txt'] = 'missionsfile version 1\n2\n' + ''.join(
@@ -100,6 +102,10 @@ class RecordsPipelineTests(unittest.TestCase):
                 f'trp_{name} Unit Units 0 16 0 0 0 1 0\n{inventory}\n'
                 '10 11 12 13 14\n20 21 22 23 24 25 26\n0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n'
                 for name in ('z_unit', 'a_unit'))
+            expected['sounds.txt'] = ('soundsfile version 3\n2\nsame.ogg 16\nsame.ogg 17\n2\n'
+                                      'snd_z_sound 1 2 0 0 1 5\nsnd_a_sound 0 0\n')
+            expected['actions.txt'] = ('2\nz_action 0 0 2\n1e0 human 20 10 268435458 58726 0 -0.0 0 0.25\n'
+                                       '1e0 human 20 10 268435458 58726 0 -0.0 0 0.25\na_action 0 0 0\n')
             for filename, content in expected.items():
                 (module / filename).write_text(content)
             with contextlib.redirect_stdout(io.StringIO()):
@@ -147,7 +153,7 @@ class RecordsPipelineTests(unittest.TestCase):
             for kind, spec in adapters.items():
                 self.assertEqual(json.loads((root / 'ir0' / f'{kind}.json').read_text())['records'], [])
                 self.assertEqual((root / 'output' / spec.filename).read_text().split(),
-                                 {'troops': 'troopsfile version 2 0', 'mission_templates': 'missionsfile version 1 0', 'presentations': 'presentationsfile version 1 0', 'scene_props': 'scene_propsfile version 1 0'}[kind].split())
+                                 {'troops': 'troopsfile version 2 0', 'mission_templates': 'missionsfile version 1 0', 'presentations': 'presentationsfile version 1 0', 'scene_props': 'scene_propsfile version 1 0', 'sounds': 'soundsfile version 3 0 0', 'animations': '0'}[kind].split())
 
     def test_full_nonempty_five_format_roundtrip_and_fresh_source_build(self):
         with tempfile.TemporaryDirectory() as temp:

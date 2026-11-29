@@ -39,6 +39,11 @@ contract. This document can grow as more intent is explained.
 | Other operation-bearing records | Items, map icons, tableaus, menus, and dialogues use the same alphabetical grouping and shared operation machinery. Provide the corresponding SDK constants/helpers without depending on any module's project constants. |
 | Uniform record pipeline | Troops and similar entity formats belong in the shared record system. Keep a dedicated file per format in each pipeline stage. Share operations, IDs, linking, and project routing through small services and a declarative catalog; preserve established source layouts. |
 
+| Sounds | Declare audio files explicitly as `SoundFile` classes and game-addressable events as `Sound` classes. Preserve separate file/event IDs and flags; never merge declarations by filename or contents. Events reference declared files. |
+| Module-system scope | `game_variables.txt` is an independent configuration file, outside this toolchain's module-system coverage and backlog. |
+
+| Actions and animation groups | Use explicit `Animation` sequence classes and `Action` groups with ordered references. Only action groups have numeric engine IDs; retain every sequence occurrence without deduplication. Preserve SDK flags and packed values without module-specific aliases. |
+
 ## Intent versus implementation
 
 This is a record of product intent, not proof that every related feature is

@@ -22,4 +22,6 @@
 - [Presentations](formats/PRESENTATIONS_GUIDE.md).
 - [Scene props](formats/SCENE_PROPS_GUIDE.md).
 - [Troops](formats/TROOPS_GUIDE.md).
+- [Sounds](formats/SOUNDS_GUIDE.md): explicit audio files and sound events.
+- [Actions and animations](formats/ANIMATIONS_GUIDE.md): declared sequences and engine-addressable groups.
 - [Global variables and optional names](formats/VARIABLES_GUIDE.md).

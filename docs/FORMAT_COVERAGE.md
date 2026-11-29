@@ -1,8 +1,9 @@
 # Format coverage
 
-The current PK input snapshot has 32 TXT files: 16 supported and 16 remaining.
-Supported means TXT → IR0 → Python → IR0 → TXT data reconstruction. No new
-TXT format was added during reintegration. This inventory follows `src/catalog.py`.
+The PK input snapshot contains 32 TXT files. Module-system scope covers 31:
+**18 supported**, **13 remaining**, and one independent configuration file outside scope.
+Supported means TXT → IR0 → Python → IR0 → TXT data reconstruction.
+The inventory follows `src/catalog.py`.
 
 ## Supported
 
@@ -22,12 +23,12 @@ TXT format was added during reintegration. This inventory follows `src/catalog.p
 | `tableau_materials.txt` | `tableau_materials.json` | `src/tableau_materials/` | Implemented |
 | `menus.txt` | `menus.json` | `src/menus/` | Implemented; nonempty synthetic fixtures cover the empty PK table |
 | `conversation.txt` | `dialogues.json` | `src/dialogues/` | Implemented; nonempty synthetic fixtures cover the empty PK table |
+| `actions.txt` | `animations.json` | `src/animations/` | Implemented; explicit action groups and sequence definitions |
+| `sounds.txt` | `sounds.json` | `src/sounds/` | Implemented; explicit file and event tables, no deduplication |
 | `variables.txt` | `variables.json` | `src/variables.py` | Optional name sidecar |
 | `dialog_states.txt` | `dialogues.json` | `src/dialogues/` | Optional name sidecar |
 
 ## Remaining
-
-These groups organize later work; no placeholder codec is treated as support.
 
 | Group | TXT | Status |
 | --- | --- | --- |
@@ -37,20 +38,22 @@ These groups organize later work; no placeholder codec is treated as support.
 | Simple tables | `info_pages.txt` | Not implemented |
 | Simple tables | `meshes.txt` | Not implemented |
 | Simple tables | `music.txt` | Not implemented |
-| Linked tables | `sounds.txt` | Not implemented |
 | Linked tables | `party_templates.txt` | Not implemented |
 | Linked tables | `parties.txt` | Not implemented |
 | Linked tables | `scenes.txt` | Not implemented |
-| Larger structures | `actions.txt` | Not implemented |
 | Larger structures | `particle_systems.txt` | Not implemented |
 | Larger structures | `skins.txt` | Not implemented |
 | Larger structures | `postfx.txt` | Not implemented |
 | Separate formats | `map.txt` | Not implemented |
-| Separate formats | `game_variables.txt` | Not implemented |
+
+## Outside scope
+
+`game_variables.txt` is an independent configuration file, not module-system
+source. It is not imported, compiled, exported, or counted in the backlog.
 
 ## Verification
 
-- Generic fixtures cover all nine entity formats together and fresh source builds.
-- PK reconstruction checks sixteen outputs and preserves the original inputs.
-- The three isolated example projects must continue to build.
-- Game runtime behavior has not been tested.
+- Generic fixtures cover all eleven entity formats together and fresh source builds.
+- PK reconstruction checks eighteen outputs and preserves original inputs.
+- Sound-specific fixtures preserve both tables and explicit declaration identity.
+- Example projects must continue to build. Game runtime behavior has not been tested.

@@ -18,8 +18,8 @@ def ordered_owners(records, kind):
     return [{**by_name[name], 'id': index} for index, name in enumerate(order)]
 
 
-def discover_owners(modules, base):
-    definitions = {}
+def discover_classes(modules, base):
+    """Collect local concrete classes by identity, without imposing a name space."""
     seen = set()
     for module in modules:
         for _, cls in inspect.getmembers(module, inspect.isclass):
@@ -27,13 +27,19 @@ def discover_owners(modules, base):
                     or not issubclass(cls, base) or inspect.isabstract(cls)):
                 continue
             seen.add(cls)
-            name = cls.name if cls.name is not None else cls.__name__
-            if not isinstance(name, str) or not name or any(c.isspace() for c in name):
-                raise ValueError(f'Invalid entity name for {cls.__name__}: {name!r}')
-            if name in definitions:
-                raise ValueError(f'Duplicate entity name: {name}')
-            definitions[name] = cls
-            cls._interlay_entity_name = name
+            yield cls
+
+
+def discover_owners(modules, base):
+    definitions = {}
+    for cls in discover_classes(modules, base):
+        name = cls.name if cls.name is not None else cls.__name__
+        if not isinstance(name, str) or not name or any(c.isspace() for c in name):
+            raise ValueError(f'Invalid entity name for {cls.__name__}: {name!r}')
+        if name in definitions:
+            raise ValueError(f'Duplicate entity name: {name}')
+        definitions[name] = cls
+        cls._interlay_entity_name = name
     return definitions
 
 

@@ -16,6 +16,8 @@ from .presentations import Presentation
 from .scene_props import SceneProp
 from .troops import Troop, Attributes, WeaponProficiencies, InventorySlot
 from .items import Item, ItemMesh, ItemStats
+from .sounds import Sound, SoundFile, SoundSample
+from .animations import Action, Animation
 from .map_icons import MapIcon
 from .tableau_materials import Tableau
 from .menus import Menu, MenuOption
@@ -38,6 +40,8 @@ from .refs import (
 __all__ = [
     'MissionTemplate', 'SpawnRecord', 'Presentation', 'SceneProp',
     'Troop', 'Attributes', 'WeaponProficiencies', 'InventorySlot',
+    'Action', 'Animation',
+    'Sound', 'SoundFile', 'SoundSample',
     'Item', 'ItemMesh', 'ItemStats', 'MapIcon', 'Tableau', 'Menu', 'MenuOption',
     'Dialogue', 'DialogueState', 'Speaker',
     'OperationBlock', 'Script', 'SimpleTrigger', 'Trigger',

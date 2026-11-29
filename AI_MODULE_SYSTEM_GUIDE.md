@@ -12,6 +12,8 @@ this reorganization does not migrate JSON schemas or introduce a new IR version.
 See [Pipeline architecture](docs/architecture/PIPELINE.md) and
 [Adding a format](docs/ADDING_A_FORMAT.md) before extending the toolchain.
 
+`game_variables.txt` is outside module-system scope.
+
 Current implemented focus:
 1. Script opcodes and params
 2. Text resources (`strings.txt` + `quick_strings.txt`)
@@ -22,6 +24,8 @@ Current implemented focus:
 7. Scene props: original fields/flags, simple handlers, macros, alphabetical source grouping, and full round trips
 8. Generic troopsfile version 2 records, preserved numeric IDs, typed references, and alphabetical source files
 9. Items, map icons, tableaus, menus/options, and dialogue lines; SDK headers, alphabetical grouping, optional state names
+10. Sounds: explicitly declared file and event tables, independent IDs/flags, shared references without deduplication
+11. Actions/animations: explicit sequence classes, ordered action groups, pinned engine IDs, SDK helpers, and full round trips
 
 ## Source Of Truth Files
 

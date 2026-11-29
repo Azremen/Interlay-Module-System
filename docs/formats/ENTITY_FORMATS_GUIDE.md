@@ -20,6 +20,8 @@ semantic role inference, or recovered macros.
 | `tableau_materials.txt` | `tableau_materials.json` | `Tableau`, `src/tableau_materials/` | Count-only TXT header |
 | `menus.txt` | `menus.json` | `Menu`, `src/menus/` | `menusfile version 1` |
 | `conversation.txt` | `dialogues.json` | `Dialogue`, `src/dialogues/` | `dialogsfile version 2` |
+| `sounds.txt` | `sounds.json` | `Sound`, `src/sounds/` | `soundsfile version 3` |
+| `actions.txt` | `animations.json` | `Action`, `src/animations/` | Count-only TXT header |
 
 Every concrete record class has an optional numeric `id` and an optional `name`
 override. The default logical name is the class name. Imported classes do not
@@ -43,6 +45,8 @@ validated canonical IR documents together; TXT export is a separate command.
 Scripts, text resources, standalone trigger tables, and variable metadata keep
 their dedicated document APIs. They share operations, IDs, and linking where
 applicable, while entity records use the common registry above.
+
+Sounds have two explicit tables and their own [source guide](SOUNDS_GUIDE.md).
 
 ## Alphabetical organization and headers
 
@@ -285,6 +289,6 @@ without imported IR, and failure recovery.
 
 The PK project includes `examples/operation_records_project/`, a separately
 buildable nonempty source example covering all five APIs and the SDK headers.
-The main reconstruction verifies sixteen TXT outputs: fourteen game-data files
+The main reconstruction verifies eighteen TXT outputs: sixteen game-data files
 and the two optional name sidecars. These are data-reconstruction checks; game
 runtime behavior has not been tested.
