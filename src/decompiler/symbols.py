@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 from src.ir0 import TextEntry, decode_text_value
+from src.ir0.variables import GlobalVariablesTable
 
 
 _STRINGS_HEADER_RE = re.compile(r"^stringsfile version (\d+)$")
@@ -41,6 +42,24 @@ class ModuleLookup:
         self._lines_cache: Dict[str, List[str]] = {}
         self._strings_cache: Tuple[int, List[TextEntry]] | None = None
         self._quick_strings_cache: Tuple[int, List[TextEntry]] | None = None
+        self._globals_cache = None
+        self._operation_entity_ids = None
+
+    def operation_entity_ids(self):
+        if self._operation_entity_ids is None:
+            from src.catalog import ENTITY_FORMATS
+            self._operation_entity_ids = {
+                spec.reference_type: spec.scan_ids(self.path(spec.filename).read_text(encoding='utf-8'))
+                for spec in ENTITY_FORMATS.values()
+                if spec.reference_type is not None and self.path(spec.filename).exists()
+            }
+        return self._operation_entity_ids
+
+    def global_variables(self):
+        if self._globals_cache is None:
+            from src.decompiler.variables import read_names
+            self._globals_cache = read_names(self.path('variables.txt'))
+        return self._globals_cache
 
     def path(self, filename: str) -> Path:
         return self.module_root / filename
@@ -65,72 +84,16 @@ class ModuleLookup:
         self._lines_cache[filename] = lines
         return lines
 
-    def parse_strings(self) -> Tuple[int, List[TextEntry]]:
-        if self._strings_cache is not None:
-            return self._strings_cache
-
-        lines = self.lines("strings.txt")
-        if len(lines) < 2:
-            raise ValueError("Invalid strings.txt (too short)")
-
-        header_match = _STRINGS_HEADER_RE.match(lines[0].strip())
-        if not header_match:
-            raise ValueError(f"Invalid strings header: '{lines[0]}'")
-
-        version = int(header_match.group(1))
-        expected_count = _parse_count_line(lines[1], "strings.txt")
-
-        entries: List[TextEntry] = []
-        for line in lines[2:]:
-            sid, sval = _parse_text_line(line, "strings.txt")
-            sid = _strip_prefix(sid, "str_")
-            entries.append(TextEntry(id=len(entries), localization=sid, value=decode_text_value(sval)))
-
-        if len(entries) != expected_count:
-            raise ValueError(
-                "strings count mismatch in strings.txt: "
-                f"header={expected_count}, parsed={len(entries)}"
-            )
-
-        self._strings_cache = (version, entries)
+    def parse_strings(self):
+        from src.decompiler.strings import parse
+        if self._strings_cache is None:
+            self._strings_cache = parse(self.path('strings.txt').read_text(encoding='utf-8'))
         return self._strings_cache
 
-    def parse_quick_strings(self) -> Tuple[int, List[TextEntry]]:
-        if self._quick_strings_cache is not None:
-            return self._quick_strings_cache
-
-        lines = self.lines("quick_strings.txt")
-        if not lines:
-            raise ValueError("Invalid quick_strings.txt (empty)")
-
-        first = lines[0].strip()
-        body_start = 1
-        version = 1
-
-        header_match = _QSTRINGS_HEADER_RE.match(first)
-        if header_match:
-            version = int(header_match.group(2))
-            if len(lines) < 2:
-                raise ValueError("Invalid quick_strings.txt (missing count)")
-            expected_count = _parse_count_line(lines[1], "quick_strings.txt")
-            body_start = 2
-        else:
-            expected_count = _parse_count_line(first, "quick_strings.txt")
-
-        entries: List[TextEntry] = []
-        for line in lines[body_start:]:
-            qid, qval = _parse_text_line(line, "quick_strings.txt")
-            qid = _strip_prefix(qid, "qstr_")
-            entries.append(TextEntry(id=len(entries), localization=qid,
-                                     value=decode_text_value(qval), kind="quick_string"))
-
-        if len(entries) != expected_count:
-            raise ValueError(
-                "quick strings count mismatch in quick_strings.txt: "
-                f"header={expected_count}, parsed={len(entries)}"
-            )
-
-        self._quick_strings_cache = (version, entries)
+    def parse_quick_strings(self):
+        from src.decompiler.quick_strings import parse
+        if self._quick_strings_cache is None:
+            self._quick_strings_cache = parse(self.path('quick_strings.txt').read_text(encoding='utf-8'))
         return self._quick_strings_cache
 
     def string_ids(self) -> List[str]:
@@ -140,3 +103,15 @@ class ModuleLookup:
     def quick_string_ids(self) -> List[str]:
         _, entries = self.parse_quick_strings()
         return [entry.localization for entry in entries]
+
+    def mission_template_ids(self):
+        return self.operation_entity_ids().get('mission_tpl', [])
+
+    def presentation_ids(self):
+        return self.operation_entity_ids().get('presentation', [])
+
+    def scene_prop_ids(self):
+        return self.operation_entity_ids().get('scene_prop', [])
+
+    def troop_ids(self):
+        return self.operation_entity_ids().get('troop', [])

@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 
 from src.ir0 import TextResourcesDocument
+from src.transpiler.files import group_alphabetically, publish_sources
 
 
 class TextTranspiler:
@@ -15,34 +16,18 @@ class TextTranspiler:
         document.allocate_ids()
         directory = self.output_dir / 'texts'
         directory.mkdir(parents=True, exist_ok=True)
-        init = directory / '__init__.py'
-        if not init.exists():
-            init.write_text('', encoding='utf-8')
+        generated = {}
+        if not (directory / '__init__.py').exists():
+            generated['__init__.py'] = ''
+        else:
+            generated['__init__.py'] = (directory / '__init__.py').read_text(encoding='utf-8')
         references = {}
-        for kind, filename, class_name, prefix in (
-            ('string', 'strings', 'String', 'string_'),
-            ('quick_string', 'quick_strings', 'QuickString', 'quick_string_'),
-        ):
-            lines = [f'from interlay.text import {class_name}', '']
-            used = set()
-            for entry in document.entries:
-                if entry.kind != kind:
-                    continue
-                stem = re.sub(r'[^a-zA-Z0-9_]', '_', entry.localization)
-                stem = re.sub(r'_+', '_', stem).strip('_') or 'text'
-                symbol = prefix + stem
-                number = 2
-                while symbol in used:
-                    symbol = f'{prefix}{stem}_{number}'
-                    number += 1
-                used.add(symbol)
-                references[entry.key] = (f'texts.{filename}', symbol)
-                lines.extend([
-                    '', f'{symbol} = {class_name}(',
-                    f'    id={entry.id!r},',
-                    f'    localization={entry.localization!r},',
-                    f'    value={entry.value!r},', ')',
-                ])
-            (directory / f'{filename}.py').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        from src.transpiler.strings import render as strings
+        from src.transpiler.quick_strings import render as quick_strings
+        for render in (strings, quick_strings):
+            files, refs = render(document)
+            generated.update(files)
+            references.update(refs)
+        publish_sources(directory, generated)
         print(f'Transpiled {len(document.entries)} texts to {directory}')
         return references

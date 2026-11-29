@@ -10,13 +10,14 @@ import tempfile
 import unittest
 
 from src.compiler.scripts import ScriptsCompiler
+from src.compiler.operations import OperationEncoder
 from src.decompiler.scripts import ScriptsDecompiler
 from src.decompiler.symbols import ModuleLookup
 from src.ir0 import Param, ScriptsFile
-from src.transpiler import ScriptTranspiler
+from src.transpiler.module import transpile_module
 
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 
 
 class ScriptsRoundTripTests(unittest.TestCase):
@@ -42,7 +43,7 @@ class ScriptsRoundTripTests(unittest.TestCase):
             source_ir = root / 'scripts.json'
             document.save(str(source_ir))
             with contextlib.redirect_stdout(io.StringIO()):
-                ScriptTranspiler(str(root / 'src')).transpile_file(str(source_ir))
+                transpile_module(Path(str(source_ir)).parent, str(root / 'src'), scripts_filename=Path(str(source_ir)).name)
             generated = (root / 'src/scripts/z_first.py').read_text()
             self.assertIn('class script_z_first(Script):', generated)
             self.assertIn('from .a_second import script_a_second', generated)
@@ -58,17 +59,17 @@ class ScriptsRoundTripTests(unittest.TestCase):
             compiled = ScriptsFile.load(str(compiled_ir))
             self.assertEqual([s.id for s in compiled.scripts], ['z_first', 'a_second'])
             compiler = ScriptsCompiler()
-            compiler.load_script_map(compiled)
+            compiler.operations.load_script_map(compiled)
             self.assertEqual(original.split(), compiler.compile(compiled).split())
             # The canonical compiled IR must also support source regeneration.
             with contextlib.redirect_stdout(io.StringIO()):
-                ScriptTranspiler(str(root / 'regenerated')).transpile_file(str(compiled_ir))
+                transpile_module(Path(str(compiled_ir)).parent, str(root / 'regenerated'), scripts_filename=Path(str(compiled_ir)).name)
             regenerated = (root / 'regenerated/scripts/z_first.py').read_text()
             self.assertIn('call_script(1)', regenerated)
             self.assertNotIn('Script:', regenerated)
 
     def test_symbolic_script_references_keep_tag(self):
-        compiler = ScriptsCompiler()
+        compiler = OperationEncoder()
         compiler._script_to_index = {'target': 7}
         expected = (13 << 56) | 7
         self.assertEqual(compiler._encode_param_with_text_ids(Param('script', 'target')), expected)
@@ -133,13 +134,13 @@ class ScriptsRoundTripTests(unittest.TestCase):
             self.assertEqual([s.id for s in compiled.scripts], ['caller', 'first', 'second'])
             self.assertEqual(len(compiled.scripts[2].operations), 3)
             compiler = ScriptsCompiler()
-            compiler.load_script_map(compiled)
+            compiler.operations.load_script_map(compiled)
             self.assertEqual(
-                compiler.compile_operations(compiled.scripts[0].operations).split(),
+                compiler.operations.compile_operations(compiled.scripts[0].operations).split(),
                 ['1', '1', '1', str((13 << 56) | 1)],
             )
             self.assertEqual(
-                compiler.compile_operations(compiled.scripts[1].operations).split(),
+                compiler.operations.compile_operations(compiled.scripts[1].operations).split(),
                 ['1', '1', '1', str((13 << 56) | 2)],
             )
 

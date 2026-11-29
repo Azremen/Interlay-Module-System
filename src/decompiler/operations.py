@@ -11,6 +11,8 @@ class OperationDecompiler:
         self.lookup = lookup
         self._string_ids = lookup.string_ids()
         self._quick_string_ids = lookup.quick_string_ids()
+        self._additional_ids = lookup.operation_entity_ids()
+        self._global_ids = {r['id']: r['name'] for r in lookup.global_variables().records if r['name'] is not None}
 
     @staticmethod
     def _raw_param_tag(raw: int) -> int:
@@ -35,6 +37,14 @@ class OperationDecompiler:
 
             normalized_params = []
             for raw_param, typed_param in zip(raw_params, typed_params):
+                if typed_param.type in self._additional_ids and isinstance(typed_param.index, int):
+                    names = self._additional_ids[typed_param.type]
+                    if 0 <= typed_param.index < len(names):
+                        normalized_params.append({'type': typed_param.type, 'id': names[typed_param.index]})
+                        continue
+                if typed_param.type == 'global' and typed_param.index in self._global_ids:
+                    normalized_params.append({'type': 'global', 'id': self._global_ids[typed_param.index]})
+                    continue
                 if typed_param.type == "script" and isinstance(typed_param.index, int):
                     if 0 <= typed_param.index < len(script_ids):
                         normalized_params.append({"type": "script", "id": script_ids[typed_param.index]})

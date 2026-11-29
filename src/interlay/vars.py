@@ -6,6 +6,7 @@ Supports both index access (l[0]) and attribute access (l.local_0, l.agent_id).
 """
 
 import re
+from dataclasses import dataclass
 from contextlib import contextmanager
 from typing import Union, Dict
 
@@ -160,6 +161,57 @@ class GlobalVars(VarManager):
     """
     def __init__(self):
         super().__init__('global', 'global')
+        self._table = None
+
+    def __getitem__(self, index):
+        if type(index) is not int or index < 0:
+            raise ValueError('Global index must be a nonnegative integer')
+        return GlobalVarRef(self, index)
+
+    def __getattr__(self, name):
+        if name.startswith('_'):
+            raise AttributeError(name)
+        if re.fullmatch(r'global_\d+', name):
+            return self[int(name[7:])]
+        return GlobalVarRef(self, name, name)
+
+    def register_name(self, index, name):
+        if self._table is None:
+            raise ValueError('Register global names in a project compilation scope')
+        self._table.declare(id=index, name=name, alias=name)
+        return getattr(self, name)
+
+    @contextmanager
+    def scope(self, table):
+        previous = self._table
+        self._table = table
+        try:
+            yield self
+        finally:
+            self._table = previous
+
+
+class GlobalVarRef(VarRef):
+    def __init__(self, manager, index, name=None):
+        super().__init__('global', index, name)
+        self._manager = manager
+
+    def to_ir0(self):
+        table = self._manager._table
+        if isinstance(self.index, str):
+            name = table.use_alias(self.index) if table is not None else self.index
+            return {'type': 'global', 'id': name}
+        if table is not None:
+            table.reserve(self.index)
+        return {'type': 'global', 'index': self.index}
+
+
+@dataclass(frozen=True)
+class GlobalVariable:
+    """Optional source metadata: original name, numeric reservation, and alias."""
+    id: int | None = None
+    name: str | None = None
+    alias: str | None = None
 
 
 class Registers(VarManager):

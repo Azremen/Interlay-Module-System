@@ -9,14 +9,14 @@ see [Triggers Guide](TRIGGERS_GUIDE.md).
 ## Declarations
 
 ```python
-# src/texts/strings.py
+# src/texts/strings_ui.py
 from interlay.text import String
 
 string_welcome = String(id=0, localization="welcome", value="Welcome to the server!")
 ```
 
 ```python
-# src/texts/quick_strings.py
+# src/texts/quick_strings_items.py
 from interlay.text import QuickString
 
 quick_string_fist = QuickString(id=0, localization="fist", value="fist")
@@ -86,16 +86,25 @@ Interlay operation/block helpers.
 ## References and grouping
 
 ```python
-from texts.strings import string_welcome
-from texts.quick_strings import quick_string_fist
+from texts.strings_ui import string_welcome
+from texts.quick_strings_items import quick_string_fist
 
 # Inside a Script.run():
 display_message(string_welcome)
 display_message(quick_string_fist)
 ```
 
-Decompilation generates `src/texts/strings.py` and `quick_strings.py`. Python
-symbols are sanitized independently of original localization keys. Users can
+Decompilation generates alphabetically grouped files such as
+`src/texts/strings_a_b.py` and `quick_strings_d_w.py`, sorting by localization
+key separately for each table. Groups use a soft target of 200 declarations,
+keeping initial-letter groups together where practical and splitting oversized
+letter groups into balanced chunks. Explicit numeric IDs preserve original
+table order. Generated operation imports point directly to grouped files.
+No compatibility `strings.py` or `quick_strings.py` re-export files are generated.
+The grouping/publication helper is shared with troops and scene props and tracks
+generated files so edited stale files are not silently removed.
+
+Python symbols are sanitized independently of original localization keys. Users can
 group declarations into files such as `texts/interface.py` or packages such as
 `texts/administration/messages.py`, updating imports accordingly. Filenames do
 not establish text identity.

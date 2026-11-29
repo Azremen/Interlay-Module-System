@@ -1,4 +1,4 @@
-﻿# Interlay AI Module System Guide
+# Interlay AI Module System Guide
 
 This guide is the ground truth for AI agents working in this repository.
 Use it to avoid inventing APIs, file formats, or behaviors that do not exist.
@@ -7,30 +7,42 @@ it records owner-confirmed choices that can otherwise look like defects.
 
 ## Scope
 
-Interlay is moving from script-only IR to module-aware IR:
-- Old naming: `IR0` / `ScriptsFile`
-- Current foundation: `IR1` style in `src/ir0/__init__.py`
+Canonical project data remains IR0. Internal models are separated under `src/ir0/`;
+this reorganization does not migrate JSON schemas or introduce a new IR version.
+See [Pipeline architecture](docs/architecture/PIPELINE.md) and
+[Adding a format](docs/ADDING_A_FORMAT.md) before extending the toolchain.
 
 Current implemented focus:
 1. Script opcodes and params
 2. Text resources (`strings.txt` + `quick_strings.txt`)
 3. Standalone simple/full triggers and reusable embedded-trigger block machinery
+4. Mission templates: metadata, spawn records, exact-shared trigger classes, and full round trips
+5. Presentations: metadata, exact-shared event handlers, symbolic references, and full round trips
+6. Optional global-name metadata (`variables.txt`), stable reservations, and `g.name` source aliases
+7. Scene props: original fields/flags, simple handlers, macros, alphabetical source grouping, and full round trips
+8. Generic troopsfile version 2 records, preserved numeric IDs, typed references, and alphabetical source files
+9. Items, map icons, tableaus, menus/options, and dialogue lines; SDK headers, alphabetical grouping, optional state names
 
 ## Source Of Truth Files
 
-- IR models and text behavior: `src/ir0/__init__.py`
-- Scripts decompiler: `src/decompiler/scripts.py`
-- Texts decompiler: `src/decompiler/texts.py`
-- Script transpiler: `src/transpiler/__init__.py`
-- Python->IR compiler: `src/compiler/scripts_py.py`
-- IR->TXT compiler: `src/compiler/scripts.py`
-- Text source API: `src/interlay/text.py`
-- Text source generation: `src/transpiler/texts.py`
-- Text/module export: `src/compiler/texts.py`, `src/compiler/module.py`
-- Shared source base/recorder: `src/interlay/script.py`, `src/compiler/operations.py`
-- Shared operation parser: `src/decompiler/operations.py`
-- Trigger source/IR/codecs: `src/interlay/triggers.py`, `TriggerDefinition`,
-  `src/decompiler/triggers.py`, `src/compiler/triggers.py`, `src/transpiler/triggers.py`
+- Format inventory and explicit handlers: `src/catalog.py`
+- Project coordinators: `src/decompiler/module.py`, `src/compiler/source.py`,
+  `src/transpiler/module.py`, `src/compiler/module.py`
+- Every entity format has its own corresponding file in `compiler/`,
+  `decompiler/`, and `transpiler/`; no combined record codec or adapter layer.
+- Shared operation machinery: each stage's `operations.py`; shared trigger
+  machinery: each stage's `trigger_blocks.py`
+- IR: `src/ir0/operations.py`, `documents.py`, `texts.py`, `allocation.py`,
+  and `variables.py`. Package-level exports and JSON shapes are stable.
+- Project services: `src/project/loading.py`, `symbols.py`, `io.py`, and `paths.py`
+- Runtime/source APIs: `src/interlay/`; it must remain usable without `src/`.
+- Shared source layout/publication: `src/transpiler/files.py`, `entities.py`,
+  `text_declarations.py`, `trigger_tables.py`, and `owners.py`
+- Text tables and optional sidecars have explicit `strings.py`, `quick_strings.py`,
+  `variables.py`, and `dialog_states.py` stage modules. Shared IR is unchanged.
+- Format tests: `tests/formats/`; complete-project and GUI/service tests:
+  `tests/integration/`. Run `python -m unittest discover -s tests -q`.
+- Support/backlog inventory: [Format coverage](docs/FORMAT_COVERAGE.md).
 
 If docs and code disagree, trust code.
 
@@ -51,7 +63,7 @@ Do not create new parallel IR classes unless explicitly requested.
 ## Text System Rules (Critical)
 
 Text behavior is defined by `TextResourcesDocument`.
-The complete source and IR contract is in [Texts Guide](TEXTS_GUIDE.md).
+The complete source and IR contract is in [Texts Guide](docs/formats/TEXTS_GUIDE.md).
 
 ### Entry Fields And Source Compilation
 
@@ -65,7 +77,9 @@ The complete source and IR contract is in [Texts Guide](TEXTS_GUIDE.md).
 - Both text tables and scripts use `allocate_slots` for vacant positions.
 - Python compilation updates `scripts.json` and sibling `texts.json`, without
   exporting TXT. `src.compiler.module` performs the separate export step.
-- Generated declarations are in `src/texts/strings.py` and `quick_strings.py`.
+- Generated declarations use alphabetical `src/texts/strings_*.py` and
+  `quick_strings_*.py` groups. Import defining modules directly; compatibility
+  re-export modules are not generated. The scripts initializer is an empty package marker.
   User subgroups are allowed. All declarations, including unused ones, compile.
 - Plain Python string operation arguments automatically register quick text.
 
@@ -113,7 +127,61 @@ Do not handcraft this mapping in new code. Reuse the method.
 
 ## AI Coding Rules
 
-See [Triggers Guide](TRIGGERS_GUIDE.md) before extending embedded code. Scripts
+See [Operation-bearing Records Guide](docs/formats/ENTITY_FORMATS_GUIDE.md) for items,
+icons, tableaus, menus, and dialogues. All use class discovery and alphabetical
+groups with explicit numeric IDs. Items/icons have simple-trigger attachments;
+tableaus have `run`; menus have entry `run` plus ordered `MenuOption` blocks;
+dialogues have conditions and consequences. Reuse the common recorder/parser/
+encoder/renderer. Preserve resource-name fields, item stats and mesh modifiers,
+menu-option order, packed speakers, dialogue localization keys, and state IDs.
+SDK headers must not import project modules or a modified project common header.
+Dialogue-state names are optional metadata, not a required module profile.
+
+Standalone trigger source is class-discovered under `src/triggers/`; no package
+attachment lists or re-export initializer are generated. `SimpleTrigger` and
+`Trigger` classes enter independent tables. Optional numeric `id` values preserve
+positions; source files are grouped alphabetically around 200 classes. Imported
+aliases do not duplicate records. Embedded owner handlers are not standalone
+rows and retain explicit ordered attachments. See [Triggers Guide](docs/formats/TRIGGERS_GUIDE.md).
+
+Keep decompilation module-independent. Preserve generic format fields and IDs;
+do not classify records from their names or introduce module-specific rules.
+See [Troops Guide](docs/formats/TROOPS_GUIDE.md). Troop files are grouped alphabetically while
+numeric IDs preserve table order. Runtime troop slots are ordinary operation
+arguments, not initial values in `troops.txt`. Keep inventory positions/modifiers,
+packed skill words, faces, and upgrade references intact.
+
+See [Scene Props Guide](docs/formats/SCENE_PROPS_GUIDE.md) for `SceneProp` owners. Keep mesh
+and physics fields as resource-name strings; they are not `meshes.txt` references
+or quick strings. Triggered props get individual files; props without triggers
+are grouped alphabetically around 200 classes, keeping initial-letter groups
+together where practical. IDs preserve original table order. Exact shared
+handlers stay in `scene_props/common_triggers.py`. Authored macros may return
+`SimpleTrigger` instances with callbacks; generated source uses explicit classes.
+
+See [Variables Guide](docs/formats/VARIABLES_GUIDE.md) for project-wide globals. Use `g.game_type`
+for a recovered source alias, preserving original name `g_game_type` and its
+numeric slot in the central table. `variables.txt` is optional on import;
+unknown slots remain `g.global_N`. Do not allocate named globals per script or
+process. New names append after existing numeric reservations. Generated
+`src/variables.py` declarations are discovered automatically, including unused
+reservations. Canonical `variables.json` participates in validated compilation.
+
+Mission-template details are in [Mission Templates Guide](docs/formats/MISSION_TEMPLATES_GUIDE.md).
+Mission triggers stay in `src/mission_templates/`, including the shared
+`common_triggers.py`; `src/triggers/` represents only the standalone trigger
+tables. Source owners use `MissionTemplate` classes and named `SpawnRecord`
+values. Numeric IDs and names are separate. The decompiler shares only exact
+payloads and preserves ordered attachments; macro inference belongs to source AI.
+
+Presentation details are in [Presentations Guide](docs/formats/PRESENTATIONS_GUIDE.md).
+Presentation handlers stay in `src/presentations/`, including their own
+`common_triggers.py`. Owners use `Presentation` with `flags`, `background_mesh`,
+and ordered `SimpleTrigger` attachments. Background mesh metadata exports an
+untagged index; operation references to presentations use their tagged IDs.
+Both owner formats discover symbols before recording any script or trigger body.
+
+See [Triggers Guide](docs/formats/TRIGGERS_GUIDE.md) before extending embedded code. Scripts
 and triggers share `OperationBlock`, `OperationRecorder`, operation parsing,
 encoding, and source rendering. Do not introduce a second opcode implementation.
 Trigger classes do not enter the global scripts table. Preserve ordered

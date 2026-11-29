@@ -1,56 +1,52 @@
-﻿# Interlay Module System
+# Interlay Module System
 
-A high-performance toolchain for Mount & Blade modding that bridges the gap between legacy `.txt` files and modern development workflows using **JSON (IR0)** and **Python**.
+A Warband module toolchain: **TXT → IR0 → editable Python → IR0 → TXT**.
+Python runs as macros that emit game operations. Successful compilation updates
+canonical project IR; exporting game TXT files is a separate action.
 
-## ðŸ“– Documentation
+## Start here
 
-For a detailed guide on using the GUI, writing scripts, and managing projects, see the [Interlay Guide](INTERLAY_GUIDE.md).
-For AI-oriented implementation rules and IR/text semantics, see the [AI Module System Guide](AI_MODULE_SYSTEM_GUIDE.md).
-For editing generated src/scripts safely, see the [Decompiled Scripts Guide](DECOMPILED_SCRIPTS_GUIDE.md).
-For text declarations, IDs, localization, and quick strings, see the [Texts Guide](TEXTS_GUIDE.md).
-For deliberate choices and their rationale, see [Design Intent](DESIGN_INTENT.md).
-For shared script/trigger operation blocks, see the [Triggers Guide](TRIGGERS_GUIDE.md).
+- [Documentation index](docs/README.md): architecture, source APIs, and format guides.
+- [Design intent](DESIGN_INTENT.md): deliberate source and data-model decisions.
+- [AI implementation guide](AI_MODULE_SYSTEM_GUIDE.md): ownership and extension rules.
+- [Format coverage](docs/FORMAT_COVERAGE.md): supported TXT files and remaining work.
+- [Adding a format](docs/ADDING_A_FORMAT.md): implementation and verification contract.
 
-## ðŸ–¥ï¸ Quick Start (GUI)
+Each format has matching modules under `compiler/`, `decompiler/`, and
+`transpiler/`. Shared operations and project coordinators connect them.
+Format rules stay in the format modules, with a small declarative catalog.
 
-The easiest way to use Interlay is through the **GUI application**:
+## Commands
+
+Run from this repository. The GUI requires Tkinter.
 
 ```powershell
 python -m src.gui.app
+python -m src.decompiler.module <module_folder> <project>/ir0
+python -m src.transpiler.module <project>/ir0 <project>/src
+python -m src.compiler.source <project>/src <project>/ir0
+python -m src.compiler.module <project>/ir0 <project>/output
+python -m unittest discover -s tests -q
 ```
 
-### GUI Features
-- **Create Project** from IR0 JSON or TXT files
-- **Transpile** IR0 â†’ Python
-- **Compile** Python â†’ IR0
-- **Build** IR0 to scripts.txt, strings.txt, and quick_strings.txt
-- **One-click Compile + Build**
-
-## ðŸ› ï¸ Project Structure
-
-```text
-/MyModProject
-  /input/     # (Optional) Original TXT files
-  /ir0/       # Intermediate JSON
-  /src/       # Python scripts + runtime
-  /output/    # Final scripts.txt
-```
-
-## ðŸ”§ CLI Commands (Advanced)
+The established script-anchored commands still perform the complete project action:
 
 ```powershell
-# Decompile TXT â†’ IR0
-python -m src.decompiler.module <module_root> <output_ir0_dir>
-
-# Transpile IR0 â†’ Python
-python -m src.transpiler.scripts <scripts.json> <output_dir/>
-
-# Compile Python â†’ IR0
-python -m src.compiler.scripts_py <scripts_folder> <output_scripts.json>
-
-# Build IR0 â†’ TXT
-python -m src.compiler.module <project_ir0_dir> <output_dir>
+python -m src.transpiler.scripts <project>/ir0/scripts.json <project>/src
+python -m src.compiler.scripts_py <project>/src/scripts <project>/ir0/scripts.json
 ```
 
+## Project layout
 
+```text
+MyMod/
+  input/       Original supported TXT files, used for comparison
+  ir0/         Canonical JSON documents
+  src/         Scripts, texts, triggers, and entity source packages
+  interlay/    Standalone runtime copied by the GUI
+  output/      Exported supported TXT tables
+```
 
+The existing GUI buttons use the same project coordinators. Import copies all
+supported tables and available optional sidecars. Coverage does not imply
+in-game validation or a complete playable-module export.

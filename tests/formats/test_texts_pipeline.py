@@ -3,27 +3,58 @@
 import contextlib
 import io
 import json
+import ast
 from pathlib import Path
 import tempfile
 import unittest
 
 from src.compiler.module import export_module
-from src.compiler.scripts_py import PythonToIR0Compiler
+from src.compiler.source import ProjectCompiler
 from src.decompiler.module import ModuleDecompiler
 from src.ir0 import Param, TextResourcesDocument
-from src.transpiler import ScriptTranspiler
+from src.transpiler.module import transpile_module
 
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 
 
 def compile_project(source, output):
-    compiler = PythonToIR0Compiler(str(REPO / 'src/data/opcodes.json'))
+    compiler = ProjectCompiler(str(REPO / 'src/data/opcodes.json'))
     with contextlib.redirect_stdout(io.StringIO()):
-        compiler.compile_dir(str(source), str(output))
+        compiler.compile_directory(Path(str(source)).parent, Path(str(output)).parent, scripts_filename=Path(str(output)).name)
 
 
 class TextPipelineTests(unittest.TestCase):
+    def test_alphabetical_files_preserve_text_ids_with_direct_imports(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            module = root / 'input'
+            module.mkdir()
+            keys = ['z_boundary'] + [f'b_{i:03d}' for i in reversed(range(260))] + [f'a_{i:03d}' for i in range(40)]
+            strings = f'stringsfile version 1\n{len(keys)}\n' + ''.join(f'str_{key} Value_{i}\n' for i, key in enumerate(keys))
+            original = {'strings.txt': strings, 'quick_strings.txt': '2\nqstr_Z_last Last\nqstr_A_first First\n',
+                        'scripts.txt': f'scriptsfile version 1\n1\nshow -1\n2 1106 1 {3 << 56} 1106 1 {22 << 56}\n'}
+            for name, content in original.items():
+                (module / name).write_text(content)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ModuleDecompiler(str(module)).decompile(str(root / 'ir0'))
+                transpile_module(Path(str(root / 'ir0/scripts.json')).parent, str(root / 'src'), scripts_filename=Path(str(root / 'ir0/scripts.json')).name)
+            files = sorted((root / 'src/texts').glob('strings_*.py'))
+            self.assertEqual([p.name for p in files], ['strings_a.py', 'strings_b_01.py', 'strings_b_02.py', 'strings_z.py'])
+            for path in files:
+                keys_in_file = [next(kw.value.value for kw in node.value.keywords if kw.arg == 'localization')
+                                for node in ast.parse(path.read_text()).body if isinstance(node, ast.Assign)]
+                self.assertEqual(keys_in_file, sorted(keys_in_file, key=str.casefold))
+            self.assertFalse((root / 'src/texts/strings.py').exists())
+            self.assertFalse((root / 'src/texts/quick_strings.py').exists())
+            self.assertIn('from texts.strings_z import', (root / 'src/scripts/show.py').read_text())
+            self.assertEqual((root / 'src/scripts/__init__.py').read_text(), '')
+            compile_project(root / 'src/scripts', root / 'ir0/scripts.json')
+            with contextlib.redirect_stdout(io.StringIO()):
+                export_module(str(root / 'ir0'), str(root / 'output'))
+            for name, expected in original.items():
+                self.assertEqual((root / 'output' / name).read_text().split(), expected.split(), name)
+
     def test_generated_keys_follow_pk_cutoff_extension_and_suffix_rules(self):
         document = TextResourcesDocument()
         first = document.register_text('quick_string', 'Welcome to the server, player!')
@@ -70,8 +101,8 @@ class TextPipelineTests(unittest.TestCase):
                 ir = root / 'ir0'
                 with contextlib.redirect_stdout(io.StringIO()):
                     ModuleDecompiler(str(module)).decompile(str(ir))
-                    ScriptTranspiler(str(root / 'src')).transpile_file(str(ir / 'scripts.json'))
-                quick_source = (root / 'src/texts/quick_strings.py').read_text()
+                    transpile_module(Path(str(ir / 'scripts.json')).parent, str(root / 'src'), scripts_filename=Path(str(ir / 'scripts.json')).name)
+                quick_source = '\n'.join(p.read_text() for p in sorted((root / 'src/texts').glob('quick_strings_*.py')))
                 self.assertIn("localization='A-B'", quick_source)
                 self.assertIn('quick_string_A_B_2 = QuickString(', quick_source)
                 compile_project(root / 'src/scripts', ir / 'scripts.json')

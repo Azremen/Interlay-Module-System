@@ -7,10 +7,19 @@ Provides the runtime environment for transpiled scripts:
 - refs: Entity reference managers (item, troop, etc.)
 """
 
-from .vars import l, g, reg, L, G, VarRef
+from .vars import l, g, reg, L, G, VarRef, GlobalVariable
 from .text import String, QuickString
 from .script import OperationBlock, Script
 from .triggers import SimpleTrigger, Trigger
+from .mission_templates import MissionTemplate, SpawnRecord
+from .presentations import Presentation
+from .scene_props import SceneProp
+from .troops import Troop, Attributes, WeaponProficiencies, InventorySlot
+from .items import Item, ItemMesh, ItemStats
+from .map_icons import MapIcon
+from .tableau_materials import Tableau
+from .menus import Menu, MenuOption
+from .dialogues import Dialogue, DialogueState, Speaker
 from .logic import (
     n, this_or_next, try_begin, else_try,
     try_for_range, try_for_range_backwards, try_for_parties,
@@ -27,6 +36,10 @@ from .refs import (
 )
 
 __all__ = [
+    'MissionTemplate', 'SpawnRecord', 'Presentation', 'SceneProp',
+    'Troop', 'Attributes', 'WeaponProficiencies', 'InventorySlot',
+    'Item', 'ItemMesh', 'ItemStats', 'MapIcon', 'Tableau', 'Menu', 'MenuOption',
+    'Dialogue', 'DialogueState', 'Speaker',
     'OperationBlock', 'Script', 'SimpleTrigger', 'Trigger',
     'String', 'QuickString',
     # Logic helpers
@@ -39,6 +52,7 @@ __all__ = [
     # Uppercase aliases for compatibility
     'L', 'G',
     'VarRef',
+    'GlobalVariable',
     # Entity managers
     'EntityRef',
     'string', 'str_', 'item', 'troop', 'faction', 'quest',

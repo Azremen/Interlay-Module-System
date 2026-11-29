@@ -49,3 +49,23 @@ class OperationRecorder:
             raise ValueError(f'Error compiling {name}: {exc}') from exc
         finally:
             set_current_context(previous)
+
+
+from src.project.symbols import SymbolResolver
+from src.ir0 import encode_opcode
+
+class OperationEncoder(SymbolResolver):
+    def compile_operations(self, operations: list) -> str:
+        """Compile operations list to space-separated integer string."""
+        parts = [str(len(operations))]
+
+        for op in operations:
+            raw_opcode = encode_opcode(op.opcode, op.flags)
+            parts.append(str(raw_opcode))
+            parts.append(str(len(op.params)))
+            for param in op.params:
+                # Handle both Param objects and raw ints
+                raw_param = self._encode_param_with_text_ids(param)
+                parts.append(str(raw_param))
+
+        return ' '.join(parts)

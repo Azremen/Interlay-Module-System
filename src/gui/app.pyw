@@ -16,13 +16,11 @@ import subprocess
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from src.gui.project import (
-    create_project_structure,
-    copy_interlay_runtime,
-    validate_project,
     get_project_name,
     read_module_name_from_ini,
     find_module_txt_source,
 )
+from src.project.paths import (create_project_structure, copy_interlay_runtime, validate_project, copy_module_inputs, copy_ir_documents)
 from src.gui.runner import Runner
 from src.gui.dialogs import DecompileWarningDialog
 
@@ -77,7 +75,7 @@ class InterlayApp:
         ir_frame = ttk.LabelFrame(main, text="IR Space (ir0/)", padding=10)
         ir_frame.pack(fill='x', pady=5)
         
-        self.ir_status = ttk.Label(ir_frame, text="No scripts.json loaded", style='Status.TLabel')
+        self.ir_status = ttk.Label(ir_frame, text="No project IR loaded", style='Status.TLabel')
         self.ir_status.pack(anchor='w')
         
         ir_buttons = ttk.Frame(ir_frame)
@@ -93,7 +91,7 @@ class InterlayApp:
         src_frame = ttk.LabelFrame(main, text="Source Space (src/)", padding=10)
         src_frame.pack(fill='x', pady=5)
         
-        self.src_status = ttk.Label(src_frame, text="No Python scripts", style='Status.TLabel')
+        self.src_status = ttk.Label(src_frame, text="No Python source files", style='Status.TLabel')
         self.src_status.pack(anchor='w')
         
         src_buttons = ttk.Frame(src_frame)
@@ -158,8 +156,8 @@ class InterlayApp:
             self.build_btn.config(state='disabled')
             self.compile_btn.config(state='disabled')
             self.compile_build_btn.config(state='disabled')
-            self.ir_status.config(text="No scripts.json loaded")
-            self.src_status.config(text="No Python scripts")
+            self.ir_status.config(text="No project IR loaded")
+            self.src_status.config(text="No Python source files")
             return
         
         state = validate_project(self.project_path)
@@ -168,23 +166,23 @@ class InterlayApp:
         if state['has_ir0']:
             self.transpile_btn.config(state='normal')
             self.build_btn.config(state='normal')
-            self.ir_status.config(text=f"✅ scripts.json loaded")
+            self.ir_status.config(text=f"✅ {state['ir0_count']} IR documents loaded")
         else:
             self.transpile_btn.config(state='disabled')
             self.build_btn.config(state='disabled')
-            self.ir_status.config(text="No scripts.json loaded")
+            self.ir_status.config(text="No project IR loaded")
         
         # Source Space
         if state['has_src']:
             self.compile_btn.config(state='normal')
             self.compile_build_btn.config(state='normal')
             self.open_src_btn.config(state='normal')
-            self.src_status.config(text=f"✅ {state['src_count']} Python scripts")
+            self.src_status.config(text=f"✅ {state['src_count']} Python source files")
         else:
             self.compile_btn.config(state='disabled')
             self.compile_build_btn.config(state='disabled')
             self.open_src_btn.config(state='disabled')
-            self.src_status.config(text="No Python scripts")
+            self.src_status.config(text="No Python source files")
     
     def _set_project(self, path: str):
         """Set the current project and update UI."""
@@ -211,14 +209,8 @@ class InterlayApp:
         
         try:
             create_project_structure(project_path)
-            # Copy IR0 to project
-            dest = Path(project_path) / 'ir0' / 'scripts.json'
-            shutil.copy2(ir0_path, dest)
-            self._log(f"Copied IR0 to {dest}")
-            texts_ir = Path(ir0_path).parent / 'texts.json'
-            if texts_ir.exists():
-                shutil.copy2(texts_ir, Path(project_path) / 'ir0' / 'texts.json')
-                self._log('Copied accompanying texts.json')
+            for dest in copy_ir_documents(ir0_path, project_path):
+                self._log(f'Copied IR0 to {dest}')
             self._set_project(project_path)
         except Exception as e:
             self._log(f"Failed to create project: {e}", 'error')
@@ -267,15 +259,8 @@ class InterlayApp:
 
             create_project_structure(str(project_path))
 
-            for filename in ('scripts.txt', 'strings.txt', 'quick_strings.txt'):
-                src = Path(txt_source) / filename
-                if src.exists():
-                    dst = project_path / 'input' / filename
-                    shutil.copy2(src, dst)
-                    self._log(f"Copied TXT to {dst}")
-                else:
-                    self._log(f"{filename} not found in {txt_source}", 'info')
-
+            for destination in copy_module_inputs(txt_source, project_path):
+                self._log(f'Copied TXT to {destination}')
             self._set_project(str(project_path))
             self._decompile()
 
@@ -293,7 +278,7 @@ class InterlayApp:
             messagebox.showwarning(
                 "Invalid Project",
                 "This folder doesn't appear to be an Interlay project.\n"
-                "It should contain ir0/ or src/scripts/ folders."
+                "It should contain supported IR or source files under ir0/ or src/."
             )
             return
         
@@ -325,7 +310,7 @@ class InterlayApp:
 
         output_ir0_dir = Path(self.project_path) / 'ir0'
 
-        self._log("Decompiling module -> scripts.json + texts.json...", 'info')
+        self._log("Decompiling supported module tables to IR0...", 'info')
 
         args = [
             sys.executable, '-m', 'src.decompiler.module',
@@ -335,8 +320,7 @@ class InterlayApp:
 
         def on_complete(success):
             if success:
-                self._log(f"Scripts IR output: {output_ir0_dir / 'scripts.json'}", 'success')
-                self._log(f"Texts IR output: {output_ir0_dir / 'texts.json'}", 'success')
+                self._log(f'Project IR output: {output_ir0_dir}', 'success')
             self.root.after(0, self._update_button_states)
 
         self.runner.run(args, str(self.toolchain_root), on_complete)
@@ -346,17 +330,17 @@ class InterlayApp:
         if not self.project_path:
             return
         
-        ir0_path = Path(self.project_path) / 'ir0' / 'scripts.json'
+        ir0_path = Path(self.project_path) / 'ir0'
         src_path = Path(self.project_path) / 'src'
         
-        if not ir0_path.exists():
-            self._log("No scripts.json found", 'error')
+        if not validate_project(self.project_path)['has_ir0']:
+            self._log("No supported project IR found", 'error')
             return
         
         self._log("Transpiling IR0 → Python...", 'info')
         
         args = [
-            sys.executable, '-m', 'src.transpiler.scripts',
+            sys.executable, '-m', 'src.transpiler.module',
             str(ir0_path),
             str(src_path) + '/'
         ]
@@ -376,17 +360,17 @@ class InterlayApp:
         if not self.project_path:
             return
         
-        src_path = Path(self.project_path) / 'src' / 'scripts'
-        ir0_path = Path(self.project_path) / 'ir0' / 'scripts.json'
+        src_path = Path(self.project_path) / 'src'
+        ir0_path = Path(self.project_path) / 'ir0'
         
-        if not src_path.exists():
-            self._log("No src/scripts/ folder found", 'error')
+        if not validate_project(self.project_path)['has_src']:
+            self._log("No supported project source found", 'error')
             return
         
         self._log("Compiling Python → IR0...", 'info')
         
         args = [
-            sys.executable, '-m', 'src.compiler.scripts_py',
+            sys.executable, '-m', 'src.compiler.source',
             str(src_path),
             str(ir0_path)
         ]
@@ -401,12 +385,12 @@ class InterlayApp:
         if not self.project_path:
             return
         
-        ir0_path = Path(self.project_path) / 'ir0' / 'scripts.json'
-        if not ir0_path.exists():
-            self._log("No scripts.json found", 'error')
+        ir0_path = Path(self.project_path) / 'ir0'
+        if not validate_project(self.project_path)['has_ir0']:
+            self._log("No supported project IR found", 'error')
             return
         
-        output_txt = Path(self.project_path) / 'output' / 'scripts.txt'
+        output_txt = Path(self.project_path) / 'output'
         
         self._log("Building IR0 → TXT...", 'info')
         
@@ -430,17 +414,17 @@ class InterlayApp:
         
         self._log("Running Compile + Build...", 'info')
         
-        src_path = Path(self.project_path) / 'src' / 'scripts'
-        ir0_path = Path(self.project_path) / 'ir0' / 'scripts.json'
-        output_txt = Path(self.project_path) / 'output' / 'scripts.txt'
+        src_path = Path(self.project_path) / 'src'
+        ir0_path = Path(self.project_path) / 'ir0'
+        output_txt = Path(self.project_path) / 'output'
         
-        if not src_path.exists():
-            self._log("No src/scripts/ folder found", 'error')
+        if not validate_project(self.project_path)['has_src']:
+            self._log("No supported project source found", 'error')
             return
         
         # Compile first
         compile_args = [
-            sys.executable, '-m', 'src.compiler.scripts_py',
+            sys.executable, '-m', 'src.compiler.source',
             str(src_path),
             str(ir0_path)
         ]

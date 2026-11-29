@@ -2,14 +2,40 @@
 
 from .script import OperationBlock
 
+_UNSET = object()
+
 
 class SimpleTrigger(OperationBlock):
+    # Used only when this class is discovered in the standalone trigger package.
+    id = None
+    name = None
     check = None
+
+    def __init__(self, *, check=_UNSET, run=_UNSET):
+        if check is not _UNSET:
+            self.check = check
+        if run is not _UNSET:
+            if not callable(run):
+                raise ValueError('Trigger run callback must be callable')
+            # Instance assignment keeps an external zero-argument function unbound.
+            self.run = run
 
 
 class Trigger(SimpleTrigger):
     delay = 0.0
     rearm = 0.0
+
+    def __init__(self, *, check=_UNSET, delay=_UNSET, rearm=_UNSET,
+                 conditions=_UNSET, run=_UNSET):
+        super().__init__(check=check, run=run)
+        if delay is not _UNSET:
+            self.delay = delay
+        if rearm is not _UNSET:
+            self.rearm = rearm
+        if conditions is not _UNSET:
+            if not callable(conditions):
+                raise ValueError('Trigger conditions callback must be callable')
+            self.conditions = conditions
 
     def conditions(self):
         pass

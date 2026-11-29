@@ -1,147 +1,42 @@
-"""
-Scripts.txt Compiler
-
-Compiles IR0 JSON back to scripts.txt format.
-
-Output format:
-    scriptsfile version 1
-    <num_scripts>
-    <script_name> -1
-     <total_commands> <opcode> <param_count> <params...> ...
-    ...
-"""
-
+"""scripts.txt encoding; operation encoding is shared with other formats."""
 import sys
 from pathlib import Path
-
-# Add parent to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
-from src.ir0 import ScriptsFile, encode_opcode, encode_param, Param, TextResourcesDocument
-
+from src.ir0 import ScriptsFile
+from src.compiler.operations import OperationEncoder
 
 class ScriptsCompiler:
-    """Compile IR0 to scripts.txt format."""
-    
-    def __init__(self):
-        self._string_to_index = {}
-        self._qstring_to_index = {}
-        self._script_to_index = {}
+    def __init__(self, operations=None):
+        self.operations = operations or OperationEncoder()
 
-    def load_text_maps(self, texts_json_path: str | None):
-        self._string_to_index = {}
-        self._qstring_to_index = {}
-        if not texts_json_path:
-            return
-        p = Path(texts_json_path)
-        if not p.exists():
-            return
-        document = TextResourcesDocument.load(str(p))
-        document.allocate_ids()
-        for entry in document.entries:
-            table = self._qstring_to_index if entry.kind == 'quick_string' else self._string_to_index
-            table[entry.localization] = entry.id
-
-    def load_script_map(self, scripts_file: ScriptsFile):
-        self._script_to_index = {}
-        for idx, script in enumerate(scripts_file.scripts):
-            self._script_to_index[script.id] = idx
-
-    def _encode_param_with_text_ids(self, param):
-        if isinstance(param, Param):
-            if param.type == 'script' and isinstance(param.index, str):
-                if param.index not in self._script_to_index:
-                    raise ValueError(f"Unknown script id: {param.index}")
-                return encode_param(Param('script', self._script_to_index[param.index]))
-            if param.type == 'string' and isinstance(param.index, str):
-                rid = param.index
-                if rid.startswith('!'):
-                    key = rid[1:]
-                    if key not in self._qstring_to_index:
-                        raise ValueError(f"Unknown quick string id: {rid}")
-                    return (22 << 56) | self._qstring_to_index[key]
-                if rid not in self._string_to_index:
-                    raise ValueError(f"Unknown string id: {rid}")
-                return (3 << 56) | self._string_to_index[rid]
-            return encode_param(param)
-        if hasattr(param, 'type'):
-            ptype = getattr(param, 'type')
-            pindex = getattr(param, 'index', None)
-            if ptype == 'script' and isinstance(pindex, str):
-                if pindex not in self._script_to_index:
-                    raise ValueError(f"Unknown script id: {pindex}")
-                return encode_param(Param('script', self._script_to_index[pindex]))
-            if ptype == 'string' and isinstance(pindex, str):
-                if pindex.startswith('!'):
-                    key = pindex[1:]
-                    if key not in self._qstring_to_index:
-                        raise ValueError(f"Unknown quick string id: {pindex}")
-                    return (22 << 56) | self._qstring_to_index[key]
-                if pindex not in self._string_to_index:
-                    raise ValueError(f"Unknown string id: {pindex}")
-                return (3 << 56) | self._string_to_index[pindex]
-            return encode_param(param)
-        if isinstance(param, dict) and 'type' in param and 'id' in param:
-            ptype = param['type']
-            rid = param['id']
-            if ptype == 'script':
-                if rid not in self._script_to_index:
-                    raise ValueError(f"Unknown script id: {rid}")
-                return encode_param(Param('script', self._script_to_index[rid]))
-            if ptype == 'string':
-                if rid.startswith('!'):
-                    key = rid[1:]
-                    if key not in self._qstring_to_index:
-                        raise ValueError(f"Unknown quick string id: {rid}")
-                    return (22 << 56) | self._qstring_to_index[key]
-                if rid not in self._string_to_index:
-                    raise ValueError(f"Unknown string id: {rid}")
-                return (3 << 56) | self._string_to_index[rid]
-        return param
-
-    def compile_operations(self, operations: list) -> str:
-        """Compile operations list to space-separated integer string."""
-        parts = [str(len(operations))]
-        
-        for op in operations:
-            raw_opcode = encode_opcode(op.opcode, op.flags)
-            parts.append(str(raw_opcode))
-            parts.append(str(len(op.params)))
-            for param in op.params:
-                # Handle both Param objects and raw ints
-                raw_param = self._encode_param_with_text_ids(param)
-                parts.append(str(raw_param))
-        
-        return ' '.join(parts)
-    
     def compile(self, scripts_file: ScriptsFile) -> str:
-        """Compile ScriptsFile IR0 to scripts.txt format."""
-        lines = []
-        
-        # Header
-        lines.append(f"scriptsfile version {scripts_file.version}")
-        lines.append(str(len(scripts_file.scripts)))
-        
-        # Scripts
-        for script in scripts_file.scripts:
-            lines.append(f"{script.id} -1")
-            ops_str = self.compile_operations(script.operations)
-            lines.append(f" {ops_str} ")
-        
-        return '\n'.join(lines)
-    
-    def compile_file(self, input_path: str, output_path: str, texts_json_path: str | None = None) -> None:
-        """Compile IR0 JSON file to scripts.txt."""
-        self.load_text_maps(texts_json_path)
-        scripts_file = ScriptsFile.load(input_path)
-        self.load_script_map(scripts_file)
-        result = self.compile(scripts_file)
-        
-        with open(output_path, 'w', encoding='utf-8') as f:
-            f.write(result)
-        
-        print(f"Compiled {len(scripts_file.scripts)} scripts to {output_path}")
+            """Compile ScriptsFile IR0 to scripts.txt format."""
+            lines = []
 
+            # Header
+            lines.append(f"scriptsfile version {scripts_file.version}")
+            lines.append(str(len(scripts_file.scripts)))
+
+            # Scripts
+            for script in scripts_file.scripts:
+                lines.append(f"{script.id} -1")
+                ops_str = self.operations.compile_operations(script.operations)
+                lines.append(f" {ops_str} ")
+
+            return '\n'.join(lines)
+
+    def compile_file(self, input_path: str, output_path: str, texts_json_path: str | None = None) -> None:
+            """Compile IR0 JSON file to scripts.txt."""
+            self.operations.load_text_maps(texts_json_path)
+            self.operations.load_global_map(Path(input_path).parent / 'variables.json')
+            self.operations.load_record_maps(Path(input_path).parent)
+            scripts_file = ScriptsFile.load(input_path)
+            self.operations.load_script_map(scripts_file)
+            result = self.compile(scripts_file)
+
+            with open(output_path, 'w', encoding='utf-8') as f:
+                f.write(result)
+
+            print(f"Compiled {len(scripts_file.scripts)} scripts to {output_path}")
 
 def main():
     if len(sys.argv) < 3:
@@ -155,6 +50,40 @@ def main():
     compiler = ScriptsCompiler()
     compiler.compile_file(input_path, output_path, texts_json_path=texts_path)
 
-
 if __name__ == "__main__":
     main()
+
+
+import inspect
+from interlay.script import Script as RuntimeScript
+from src.ir0 import allocate_slots
+
+def discover_scripts(modules, allow_empty=False):
+    definitions = {}
+    seen_classes = set()
+    for module in modules:
+        for _, cls in inspect.getmembers(module, inspect.isclass):
+            if (cls in seen_classes or cls is RuntimeScript
+                    or cls.__module__ != module.__name__
+                    or not issubclass(cls, RuntimeScript)
+                    or inspect.isabstract(cls)):
+                continue
+            seen_classes.add(cls)
+            # Accept old generated projects while emitting the new convention.
+            if cls.__name__ == 'ScriptImpl':
+                script_id = module.__name__.rsplit('.', 1)[-1]
+            else:
+                script_id = cls.__name__.removeprefix('script_')
+            if not script_id:
+                raise ValueError(f'Empty script id in {module.__name__}.{cls.__name__}')
+            if script_id in definitions:
+                raise ValueError(f'Duplicate script id: {script_id}')
+            definitions[script_id] = cls
+            cls._interlay_script_id = script_id
+    if not definitions and not allow_empty:
+        raise ValueError('No concrete Script subclasses found in the source directory')
+    return definitions
+
+def order_scripts(definitions):
+    """Preserve requested positions and fill available positions by name."""
+    return allocate_slots({script_id: cls.ID for script_id, cls in definitions.items()})

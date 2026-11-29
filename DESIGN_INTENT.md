@@ -24,6 +24,20 @@ contract. This document can grow as more intent is explained.
 | Generated localization | Use PK's twenty-character initial cutoff, then extend or append numbers to resolve collisions. It is not a word count or hard maximum. Explicit/decompiled keys bypass generation. |
 | Generated comments | Omit redundant `Script: ...` module/class docstrings; the named class already identifies the script. |
 | Trigger coherence | `SimpleTrigger.run()` and `Trigger.conditions()` / `run()` use the same underlying operation machinery as scripts, including Python macros. Preserve separate blocks and their timing/event context so future code analyzers can inspect them consistently. |
+| Trigger-owning records | Owners such as `class multiplayer_bt(MissionTemplate)` explicitly reference reusable trigger classes through an ordered `triggers = [...]` list. Presentations should use the same source pattern. |
+| Decompiled trigger sharing | For both mission templates and presentations, identify exact shared trigger payloads and emit common classes in that format's own `common_triggers.py`, imported by owner files. Keep unique classes local and preserve every ordered attachment. Similar-but-different payloads remain separate. |
+| Decompiled versus authored code | Decompiled triggers use class methods. Authored source may use outside callbacks and macros. Generalizing similar payloads into macros is work for the source AI, not the decompiler. |
+| Trigger folders | `src/triggers/` represents the standalone simple/full trigger tables. Mission triggers stay under `src/mission_templates/`; presentation triggers belong under `src/presentations/`. |
+| Global source syntax | Prefer named attributes such as `g.game_type`. A source alias may omit an imported `g_` prefix while the original name and numeric slot remain preserved centrally. Unknown slots retain `g.global_N`; brackets are not required for generated globals. |
+| Optional global names | `variables.txt` supplies optional decompilation names. Its absence must not prevent decompilation. Original numeric slots remain meaningful independently of supplied names. |
+| Scene-prop source | Keep the original identifier, flags/helpers, mesh name, physics name, and simple-trigger list through `SceneProp` fields. Authored macros may return configured trigger instances without generating Python classes. |
+| Scene-prop files | Props with triggers get individual files. Group props without triggers alphabetically, keeping initial-letter groups together near a soft target of 200 classes; split oversized letter groups. Numeric IDs preserve the game table's order. |
+| Module-independent decompilation | Do not introduce module-specific rules or infer special record roles from names. Existing modules are reconstruction fixtures, not semantic decompiler profiles. Preserve format data and numeric identities generically. |
+| Alphabetical troop/text source | Apply the same approximate-200, initial-letter grouping to troops and separately to each text table. Sort troop identifiers and text localization keys for source readability; retain numeric IDs for export order. |
+| Direct source imports | Generate imports from defining modules. Do not add compatibility re-export files or package aggregators. |
+| Standalone trigger discovery | Collect concrete classes in `src/triggers/`, using inheritance to select the simple or full table. Use independent optional numeric IDs for ordering and alphabetical source groups near 200 classes. No standalone declaration lists are needed; embedded owner attachment lists remain explicit. |
+| Other operation-bearing records | Items, map icons, tableaus, menus, and dialogues use the same alphabetical grouping and shared operation machinery. Provide the corresponding SDK constants/helpers without depending on any module's project constants. |
+| Uniform record pipeline | Troops and similar entity formats belong in the shared record system. Keep a dedicated file per format in each pipeline stage. Share operations, IDs, linking, and project routing through small services and a declarative catalog; preserve established source layouts. |
 
 ## Intent versus implementation
 
@@ -34,7 +48,10 @@ For example, the current restriction on sparse numeric reservations beyond a
 table's entry count is an implementation limitation, not a confirmed preference.
 
 Implementation details belong in [AI Module System Guide](AI_MODULE_SYSTEM_GUIDE.md),
-[Decompiled Scripts Guide](DECOMPILED_SCRIPTS_GUIDE.md), and [Texts Guide](TEXTS_GUIDE.md).
+[Decompiled Scripts Guide](docs/source/DECOMPILED_SCRIPTS_GUIDE.md), and [Texts Guide](docs/formats/TEXTS_GUIDE.md).
+The implemented owner APIs are documented in [Mission Templates Guide](docs/formats/MISSION_TEMPLATES_GUIDE.md)
+and [Presentations Guide](docs/formats/PRESENTATIONS_GUIDE.md). The architecture and rationale
+are described in [Trigger Owners Design](docs/architecture/TRIGGER_OWNERS_DESIGN.md).
 
 ## Future additions
 

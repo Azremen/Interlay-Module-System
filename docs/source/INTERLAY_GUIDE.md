@@ -1,4 +1,4 @@
-﻿# Interlay Module System Guide
+# Interlay Module System Guide
 
 Welcome to the **Interlay Module System**, a modern toolchain for Mount & Blade modding. This guide will help you set up your own project and understand the workflow for creating and managing mods using Python and JSON-based intermediate representation (IR0).
 
@@ -23,25 +23,25 @@ python -m src.gui.app
 | **Open Project**     | Open an existing Interlay project folder.                                     |
 | **Transpile â†’ Python**| Convert IR0 to editable Python scripts.                                      |
 | **Compile â†’ IR0**    | Compile your Python scripts back into IR0 format.                            |
-| **Build â†’ TXT**      | Export `scripts.txt`, `strings.txt`, and `quick_strings.txt` from IR.                             |
+| **Build â†’ TXT**      | Export all supported TXT tables present in project IR.                             |
 | **Compile + Build**  | One-click to compile Python and build TXT in sequence.                       |
-| **Open Folder**      | Quickly open the `src/scripts/` folder in your file explorer.                |
+| **Open Folder**      | Quickly open the `src/` folder in your file explorer.                |
 
 ### GUI Workflow
 
 1. **Create Project**: Click "Create Project" and choose:
-   - **From IR0 JSON**: If you already have a `scripts.json` file.
-   - **From TXT (âš ï¸)**: If you're starting from a game module's `scripts.txt`. This will decompile it for you.
+   - **From IR0 JSON**: Select a recognized IR document; accompanying project documents are copied too.
+   - **From TXT (âš ï¸)**: Choose a module folder; all supported TXT tables and available optional sidecars are imported.
 
-2. **Transpile**: Once your project has a `scripts.json`, click **"Transpile â†’ Python"** to generate editable Python scripts in `src/scripts/`.
+2. **Transpile**: Once your project has supported IR, click **"Transpile â†’ Python"** to generate editable Python scripts in `src/scripts/`.
 
 3. **Edit**: Modify the Python scripts in your favorite code editor. The `interlay` runtime library is automatically copied to your project folder.
 
 4. **Compile + Build**: When you're ready, click **"Compile + Build"** to:
    - Compile your Python scripts back into IR0.
-   - Export scripts and both text tables into your `output/` folder.
+   - Export all supported project tables into your `output/` folder.
 
-5. **Deploy**: Copy the three generated TXT files from `output/` to your module copy.
+5. **Deploy**: Copy the generated supported TXT files from `output/` to your module copy.
 
 ---
 
@@ -52,12 +52,12 @@ When you create a project via the GUI, the following folder structure is created
 ```text
 /MyModProject
   /input/       # (Optional) Raw TXT files if starting from game files
-  /ir0/         # Intermediate JSON (scripts.json, texts.json)
+  /ir0/         # Canonical project IR documents
   /src/
     /scripts/   # Your Python script classes
     /texts/     # String and QuickString declarations
   /interlay/    # Runtime library (auto-copied)
-  /output/      # Scripts and both text tables
+  /output/      # Supported TXT outputs
 ```
 
 ---
@@ -130,4 +130,4 @@ python -m src.compiler.module projects/MyMod/ir0 projects/MyMod/output
 ```
 
 
-For declaration fields, automatic quick strings, localization, and grouped text files, see the [Texts Guide](TEXTS_GUIDE.md). Python compilation updates canonical scripts/texts IR; TXT export remains a separate step.
+For declaration fields, automatic quick strings, localization, and grouped text files, see the [Texts Guide](../formats/TEXTS_GUIDE.md). Python compilation updates canonical scripts/texts IR; TXT export remains a separate step.

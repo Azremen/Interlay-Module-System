@@ -97,7 +97,7 @@ Optional round-trip comparison:
 - use `src/tools/compare_scripts.py` against known target txt.
 
 Text declarations and inline quick strings compile into sibling `ir0/texts.json`
-during the same source compilation. See [Texts Guide](TEXTS_GUIDE.md).
+during the same source compilation. See [Texts Guide](../formats/TEXTS_GUIDE.md).
 
 ## AI Anti-Hallucination Checklist
 
