@@ -50,11 +50,11 @@ class ProjectServicesTests(unittest.TestCase):
             module.mkdir()
             for spec in PROJECT_FILES:
                 (module / spec.filename).write_text(spec.filename)
-            (module / 'map.txt').write_text('Unsupported geometry stays outside this import')
+            (module / 'game_variables.txt').write_text('Independent game configuration stays outside this import')
             create_project_structure(project)
             copied = copy_module_inputs(module, project)
             self.assertEqual({p.name for p in copied}, {s.filename for s in PROJECT_FILES})
-            self.assertFalse((project / 'input/map.txt').exists())
+            self.assertFalse((project / 'input/game_variables.txt').exists())
             for path in copied:
                 self.assertEqual(path.read_bytes(), (module / path.name).read_bytes())
             original_ir = root / 'original_ir'
@@ -121,7 +121,7 @@ class ProjectServicesTests(unittest.TestCase):
             result = subprocess.run(
                 [sys.executable, '-I', '-c',
                  'import sys; sys.path.insert(0, sys.argv[1]); '
-                 'from interlay import Script, Troop, Item, Trigger, String, QuickString; '
+                 'from interlay import Script, Troop, Item, Trigger, String, QuickString, Faction, Skill, Party, Scene, ParticleSystem, Skin, MapGeometry; '
                  'from interlay.ops import assign; from interlay.vars import g', str(root)],
                 cwd=root, capture_output=True, text=True,
             )

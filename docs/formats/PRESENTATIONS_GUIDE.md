@@ -132,3 +132,7 @@ The PK example verifies all fourteen supported game-data TXT files plus optional
 global/dialogue-state name files against its original
 snapshot, including the full presentation file. This is a data round-trip check;
 game runtime behavior has not been tested.
+
+Presentation `background_mesh` accepts declared mesh classes or named/numeric
+mesh references. Known imported indices become named mesh links; unknown numeric
+indices and negative sentinels remain raw.

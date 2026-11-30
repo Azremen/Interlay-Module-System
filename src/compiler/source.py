@@ -9,7 +9,7 @@ from src.compiler.trigger_blocks import discover_trigger_classes
 from src.catalog import TRIGGER_FORMATS, load_handler
 from src.compiler.owners import discover_owners, ordered_owners
 from src.compiler.references import resolve_reference
-from src.catalog import ENTITY_FORMATS
+from src.catalog import ENTITY_FORMATS, ALL_FORMATS
 from src.project.loading import source_modules
 from src.project.io import publish_documents
 from src.ir0 import ScriptsFile, Script, TextResourcesDocument, allocate_slots, ModuleDocument, TriggerDefinition
@@ -48,7 +48,7 @@ class ProjectCompiler:
                 for kind, spec in ENTITY_FORMATS.items()
             }
             record_documents = {}
-            for kind in ENTITY_FORMATS:
+            for kind in ALL_FORMATS:
                 path = output.parent / f'{kind}.json'
                 record_documents[kind] = (ModuleDocument.from_dict(json.loads(path.read_text(encoding='utf-8')))
                                          if path.exists() else None)
@@ -87,13 +87,13 @@ class ProjectCompiler:
                     document = load_handler(TRIGGER_FORMATS[kind].source_compiler)(standalone_triggers[kind],
                                                      self.operations, texts, version)
                     staged_documents.append((target, document))
-            for kind in ENTITY_FORMATS:
-                if kind in sys.modules or record_definitions[kind]:
-                    spec = ENTITY_FORMATS[kind]
+            for kind in ALL_FORMATS:
+                if kind in sys.modules or record_definitions.get(kind):
+                    spec = ALL_FORMATS[kind]
                     previous = record_documents[kind]
                     if previous is not None and (previous.kind != kind or previous.version != spec.version):
                         raise ValueError(f'Expected {kind} version {spec.version} IR')
-                    document = spec.compiler_module.compile_source(record_definitions[kind], self.operations, texts,
+                    document = spec.compiler_module.compile_source(record_definitions.get(kind, {}), self.operations, texts,
                                                                   reference_maps, previous, modules)
                     record_documents[kind] = document
                     staged_documents.append((output.parent / f'{kind}.json', document))
@@ -117,15 +117,18 @@ class ProjectCompiler:
                        for spec in ENTITY_FORMATS.values() if spec.reference_type is not None}
         for kind, document in record_documents.items():
             if document is not None:
-                if document.kind != kind or document.version != ENTITY_FORMATS[kind].version:
-                    raise ValueError(f'Expected {kind} version {ENTITY_FORMATS[kind].version} IR')
+                if document.kind != kind or document.version != ALL_FORMATS[kind].version:
+                    raise ValueError(f'Expected {kind} version {ALL_FORMATS[kind].version} IR')
                 for record in document.records:
-                    ENTITY_FORMATS[kind].compiler_module.validate_record(record)
-                reference_type = ENTITY_FORMATS[kind].reference_type
+                    ALL_FORMATS[kind].compiler_module.validate_record(record)
+                validate_document = getattr(ALL_FORMATS[kind].compiler_module, 'validate_document', None)
+                if validate_document is not None:
+                    validate_document(document)
+                reference_type = ALL_FORMATS[kind].reference_type
                 if reference_type is not None:
                     owner_names[reference_type] = {r['name'] for r in document.records}
-                blocks.extend(ENTITY_FORMATS[kind].compiler_module.operation_blocks(document))
-                for value, reference_type in ENTITY_FORMATS[kind].compiler_module.metadata_references(document):
+                blocks.extend(ALL_FORMATS[kind].compiler_module.operation_blocks(document))
+                for value, reference_type in ALL_FORMATS[kind].compiler_module.metadata_references(document):
                     resolve_reference(value, reference_type, reference_maps)
         for name, operations in blocks:
             for operation in operations:

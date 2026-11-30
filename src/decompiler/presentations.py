@@ -45,6 +45,9 @@ class PresentationsDecompiler(OperationDecompiler):
                           'background_mesh': {'type': 'mesh', 'index': background_mesh},
                           'triggers': triggers}
                 validate_record(record)
+                mesh_names = self._additional_ids.get('mesh', [])
+                if 0 <= background_mesh < len(mesh_names):
+                    record['background_mesh'] = {'type': 'mesh', 'id': mesh_names[background_mesh]}
                 records.append(record)
             if next(tokens, None) is not None:
                 raise ValueError('Trailing data after presentation records')

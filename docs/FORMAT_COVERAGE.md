@@ -1,9 +1,11 @@
 # Format coverage
 
-The PK input snapshot contains 32 TXT files. Module-system scope covers 31:
-**18 supported**, **13 remaining**, and one independent configuration file outside scope.
-Supported means TXT → IR0 → Python → IR0 → TXT data reconstruction.
-The inventory follows `src/catalog.py`.
+The PK input snapshot contains 32 TXT files: **31 supported**, **0 remaining**,
+and one independent configuration file outside scope. Supported means
+TXT → IR0 → Python → IR0 → TXT reconstruction. The inventory follows `src/catalog.py`.
+
+Latest completed batch: factions, skills, parties, scenes, particle systems,
+skins, and world-map geometry. See the [source guide](formats/WORLD_TABLES_GUIDE.md).
 
 ## Supported
 
@@ -19,41 +21,42 @@ The inventory follows `src/catalog.py`.
 | `scene_props.txt` | `scene_props.json` | `src/scene_props/` | Implemented |
 | `troops.txt` | `troops.json` | `src/troops/` | Implemented |
 | `item_kinds1.txt` | `items.json` | `src/items/` | Implemented |
-| `map_icons.txt` | `map_icons.json` | `src/map_icons/` | Implemented; nonempty synthetic fixtures cover the empty PK table |
+| `map_icons.txt` | `map_icons.json` | `src/map_icons/` | Implemented; nonempty generic fixtures cover the empty PK table |
 | `tableau_materials.txt` | `tableau_materials.json` | `src/tableau_materials/` | Implemented |
-| `menus.txt` | `menus.json` | `src/menus/` | Implemented; nonempty synthetic fixtures cover the empty PK table |
-| `conversation.txt` | `dialogues.json` | `src/dialogues/` | Implemented; nonempty synthetic fixtures cover the empty PK table |
-| `actions.txt` | `animations.json` | `src/animations/` | Implemented; explicit action groups and sequence definitions |
-| `sounds.txt` | `sounds.json` | `src/sounds/` | Implemented; explicit file and event tables, no deduplication |
+| `menus.txt` | `menus.json` | `src/menus/` | Implemented; nonempty generic fixtures cover the empty PK table |
+| `conversation.txt` | `dialogues.json` | `src/dialogues/` | Implemented; nonempty generic fixtures cover the empty PK table |
+| `sounds.txt` | `sounds.json` | `src/sounds/` | Explicit files and events; no deduplication |
+| `actions.txt` | `animations.json` | `src/animations/` | Declared sequences and action groups |
+| `quests.txt` | `quests.json` | `src/quests/` | Implemented; nonempty generic fixtures cover the empty PK table |
+| `info_pages.txt` | `info_pages.json` | `src/info_pages/` | Implemented; nonempty generic fixtures cover the empty PK table |
+| `meshes.txt` | `meshes.json` | `src/meshes/` | Implemented |
+| `postfx.txt` | `postfx.json` | `src/postfx/` | Implemented |
+| `party_templates.txt` | `party_templates.json` | `src/party_templates/` | Implemented |
+| `music.txt` | `music.json` | `src/music/` | Implemented |
+| `factions.txt` | `factions.json` | `src/factions/` | Symmetric authoring and exact directed matrix rows |
+| `skills.txt` | `skills.json` | `src/skills/` | Stable engine positions; named troop skill packing |
+| `parties.txt` | `parties.json` | `src/parties/` | Typed links, member stacks, and serialized state copies |
+| `scenes.txt` | `scenes.json` | `src/scenes/` | Metadata, passages, and chest references; external SceneObj assets |
+| `particle_systems.txt` | `particle_systems.json` | `src/particle_systems/` | Paired keys, emission vectors, and numeric fidelity |
+| `skins.txt` | `skins.json` | `src/skins/` | Nested resources, voices, face keys, and constraints |
+| `map.txt` | `map.json` | `src/map/` | Separate geometry document; ordered vertices and polygon faces |
 | `variables.txt` | `variables.json` | `src/variables.py` | Optional name sidecar |
 | `dialog_states.txt` | `dialogues.json` | `src/dialogues/` | Optional name sidecar |
 
 ## Remaining
 
-| Group | TXT | Status |
-| --- | --- | --- |
-| Simple tables | `factions.txt` | Not implemented |
-| Simple tables | `quests.txt` | Not implemented |
-| Simple tables | `skills.txt` | Not implemented |
-| Simple tables | `info_pages.txt` | Not implemented |
-| Simple tables | `meshes.txt` | Not implemented |
-| Simple tables | `music.txt` | Not implemented |
-| Linked tables | `party_templates.txt` | Not implemented |
-| Linked tables | `parties.txt` | Not implemented |
-| Linked tables | `scenes.txt` | Not implemented |
-| Larger structures | `particle_systems.txt` | Not implemented |
-| Larger structures | `skins.txt` | Not implemented |
-| Larger structures | `postfx.txt` | Not implemented |
-| Separate formats | `map.txt` | Not implemented |
+No TXT formats remain in the agreed module-system scope.
 
 ## Outside scope
 
-`game_variables.txt` is an independent configuration file, not module-system
-source. It is not imported, compiled, exported, or counted in the backlog.
+`game_variables.txt` is an independent configuration file. It is not imported,
+compiled, exported, or counted as unfinished work. SceneObj binaries and other
+referenced game assets remain external to these TXT reconstruction pipelines.
 
 ## Verification
 
-- Generic fixtures cover all eleven entity formats together and fresh source builds.
-- PK reconstruction checks eighteen outputs and preserves original inputs.
-- Sound-specific fixtures preserve both tables and explicit declaration identity.
-- Example projects must continue to build. Game runtime behavior has not been tested.
+- Generic fixtures cover all 23 entity formats and the geometry document together.
+- PK reconstruction preserves every token across all 31 supported TXT outputs, including fresh source builds.
+- All 90 tests pass; nonempty fixtures cover empty PK tables and invalid-build recovery.
+- Grouped generated files consolidate module-level imports.
+- All three isolated examples rebuild. Gameplay has not been tested.

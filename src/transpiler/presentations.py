@@ -56,7 +56,7 @@ class PresentationsTranspiler(TriggerTranspiler):
             if symbol != record['name']:
                 content.append(f'    name = {record["name"]!r}')
             content.extend([f'    flags = {record["flags"]}',
-                            f'    background_mesh = mesh[{mesh_index(record["background_mesh"])}]',
+                            f'    background_mesh = mesh[{mesh_index(record["background_mesh"])!r}]',
                             '    triggers = ['])
             for key in attachments[owner_index]:
                 content.append(f'        {shared[key] if key in shared else local[key]},')

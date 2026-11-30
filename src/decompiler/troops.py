@@ -51,8 +51,13 @@ class TroopsDecompiler:
                 raise ValueError('Trailing data after troop records')
         except (StopIteration, ValueError) as exc:
             raise ValueError(f'Invalid or truncated troops.txt: {exc}') from exc
+        tables = self.lookup.operation_entity_ids() if self.lookup else {}
+        item_names = tables.get('item', [])
+        faction_names = tables.get('faction', [])
         for record in records:
-            item_names = self.lookup.operation_entity_ids().get('item', []) if self.lookup else []
+            faction = record['faction']['index']
+            if 0 <= faction < len(faction_names):
+                record['faction'] = {'type': 'faction', 'id': faction_names[faction]}
             for slot in record['inventory']:
                 index = slot['item']['index']
                 if 0 <= index < len(item_names):

@@ -1,6 +1,6 @@
 """Generate all supported source packages from an IR0 directory."""
 from pathlib import Path
-from src.catalog import ENTITY_FORMATS, load_handler
+from src.catalog import ALL_FORMATS, load_handler
 from src.ir0 import ScriptsFile
 from src.transpiler.scripts import ScriptTranspiler
 from src.transpiler.texts import TextTranspiler
@@ -27,7 +27,7 @@ def transpile_module(ir0_dir, output_dir, scripts_filename='scripts.json'):
     if any((source / (kind + '.json')).exists() for kind in ('simple_triggers', 'triggers')):
         transpile_tables(source, configure(TriggerTranspiler(str(output))))
     reports = {}
-    for kind, spec in ENTITY_FORMATS.items():
+    for kind, spec in ALL_FORMATS.items():
         path = source / spec.ir_file
         if path.exists():
             reports[kind] = configure(load_handler(spec.transpiler)(str(output))).transpile_document(path)

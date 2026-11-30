@@ -289,6 +289,6 @@ without imported IR, and failure recovery.
 
 The PK project includes `examples/operation_records_project/`, a separately
 buildable nonempty source example covering all five APIs and the SDK headers.
-The main reconstruction verifies eighteen TXT outputs: sixteen game-data files
+The main reconstruction verifies thirty-one TXT outputs: twenty-nine game-data files
 and the two optional name sidecars. These are data-reconstruction checks; game
 runtime behavior has not been tested.

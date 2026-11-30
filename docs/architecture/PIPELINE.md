@@ -54,6 +54,11 @@ Simple/full trigger tables retain separate IR documents and one `src/triggers/`
 package, also published together. Dialogue state names are optional metadata in
 dialogue IR; global names live in `variables.json`.
 
+`ENTITY_FORMATS` describes game entities. `DOCUMENT_FORMATS` contains world-map
+geometry, whose plain `MapGeometry` declaration has no entity ID or operation tag.
+`ALL_FORMATS` supplies shared routing. Format-owned document validation checks
+faction matrix dimensions, skin slot limits, and the single-map constraint.
+
 Absent source packages preserve imported documents. Present empty packages clear
 their tables, subject to link validation. Invalid compilation leaves canonical IR
 unchanged; publication rolls back replaced files on write failure. Numeric

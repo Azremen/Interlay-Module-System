@@ -129,3 +129,9 @@ other than `troopsfile version 2` are rejected explicitly.
 The generic regression fixtures use arbitrary troop names, slot operations,
 inventory modifiers and gaps, nonzero scene/upgrade fields, and large face values.
 PK is an additional full-file reconstruction fixture, not a decompiler profile.
+
+Faction fields now accept faction classes or named manager references. Skill
+mappings accept skill classes and named references, resolving IDs before packing.
+When accompanying faction/skill tables exist, generated troop source uses their
+names; missing tables or unknown indices stay numeric. Imported skill positions
+must be kept to preserve engine effects. See the [world tables guide](WORLD_TABLES_GUIDE.md).

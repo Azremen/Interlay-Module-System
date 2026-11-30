@@ -41,6 +41,14 @@ class TroopsTranspiler:
         if document.kind != 'troops' or document.version != 2:
             raise ValueError('Expected troopsfile version 2 IR')
         records = ordered_troops(document.records)
+        skills_path = Path(path).parent / 'skills.json'
+        skill_names = {}
+        if skills_path.exists():
+            from src.compiler.owners import ordered_owners
+            skills = ModuleDocument.from_dict(json.loads(skills_path.read_text(encoding='utf-8')))
+            if skills.kind != 'skills' or skills.version != 1:
+                raise ValueError('Expected skills IR')
+            skill_names = {r['id']: r['name'] for r in ordered_owners(skills.records, 'skill')}
         for record in records:
             validate_record(record)
         directory = self.output_dir / 'troops'
@@ -61,7 +69,7 @@ class TroopsTranspiler:
                 lines.append(f'    {field} = {record[field]!r}')
             lines.append(f'    flags = {flags}')
             lines.extend(f'    {field} = {record[field]}' for field in ('scene_entry', 'reserved'))
-            lines.append(f'    faction = faction[{Param.from_dict(record["faction"]).index}]')
+            lines.append(f'    faction = faction[{Param.from_dict(record["faction"]).index!r}]')
             targets = []
             for target in record['upgrade_troops']:
                 value = Param.from_dict(target).index
@@ -83,7 +91,7 @@ class TroopsTranspiler:
                 values = ', '.join(f'{f}={record[field][f]}' for f in fields)
                 lines.append(f'    {field} = {cls}({values})')
             levels = [(index, (record['skills'][index // 8] >> ((index % 8) * 4)) & 0xf) for index in range(48)]
-            lines.append('    skills = {' + ', '.join(f'skill[{i}]: {level}' for i, level in levels if level) + '}')
+            lines.append('    skills = {' + ', '.join(f'skill[{skill_names.get(i, i)!r}]: {level}' for i, level in levels if level) + '}')
             lines.extend(f'    {field} = 0x{record[field]:064x}' for field in ('face_1', 'face_2'))
             classes.append((imports, '\n'.join(lines)))
         groups = group_alphabetically([r['name'] for r in records], 'troops')

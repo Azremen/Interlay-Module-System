@@ -1,7 +1,36 @@
 """Alphabetical source grouping and tracked generated-file publication."""
 
+import ast
 import hashlib
 import json
+
+
+def combine_sources(blocks):
+    """Join generated class fragments with one shared module-level import block."""
+    imports, bodies = {}, []
+    for block in blocks:
+        lines = block.splitlines()
+        for node in ast.parse(block).body:
+            if isinstance(node, ast.ImportFrom):
+                module = '.' * node.level + (node.module or '')
+                names = imports.setdefault(module, set())
+                names.update((alias.name, alias.asname) for alias in node.names)
+            else:
+                # Keep method-local imports inside their enclosing class.
+                bodies.append('\n'.join(lines[node.lineno - 1:node.end_lineno]))
+    header = []
+    for module, names in imports.items():
+        names = [name + (f' as {alias}' if alias else '')
+                 for name, alias in sorted(names, key=lambda value: (value[0], value[1] or ''))]
+        if len(names) <= 6:
+            header.append(f'from {module} import ' + ', '.join(names))
+        else:
+            header.append(f'from {module} import (')
+            header.extend('    ' + ', '.join(names[i:i + 6]) + ',' for i in range(0, len(names), 6))
+            header.append(')')
+    parts = ['\n'.join(header)] if header else []
+    parts.extend(bodies)
+    return '\n\n\n'.join(parts) + '\n' if parts else ''
 
 
 def group_alphabetically(names, prefix, target=200):

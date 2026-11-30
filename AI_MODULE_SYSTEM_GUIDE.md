@@ -14,7 +14,7 @@ See [Pipeline architecture](docs/architecture/PIPELINE.md) and
 
 `game_variables.txt` is outside module-system scope.
 
-Current implemented focus:
+Implemented scope (all 31 in-scope PK TXT files):
 1. Script opcodes and params
 2. Text resources (`strings.txt` + `quick_strings.txt`)
 3. Standalone simple/full triggers and reusable embedded-trigger block machinery
@@ -26,6 +26,10 @@ Current implemented focus:
 9. Items, map icons, tableaus, menus/options, and dialogue lines; SDK headers, alphabetical grouping, optional state names
 10. Sounds: explicitly declared file and event tables, independent IDs/flags, shared references without deduplication
 11. Actions/animations: explicit sequence classes, ordered action groups, pinned engine IDs, SDK helpers, and full round trips
+12. Quests, info pages, meshes, postfx, party templates, and music; typed links, six-slot stack records, raw continuation masks, and full round trips
+13. Factions and skills; exact directed relation matrices, SDK-style symmetric authoring, named troop faction/skill references
+14. Parties, scenes, particles, and skins; ordered linked/nested data and preserved raw fields
+15. World-map geometry; a separate document declaration with vertices and polygon faces, no entity ID or tag
 
 ## Source Of Truth Files
 
@@ -46,6 +50,7 @@ Current implemented focus:
   `variables.py`, and `dialog_states.py` stage modules. Shared IR is unchanged.
 - Format tests: `tests/formats/`; complete-project and GUI/service tests:
   `tests/integration/`. Run `python -m unittest discover -s tests -q`.
+- Factions through map geometry: [World tables](docs/formats/WORLD_TABLES_GUIDE.md).
 - Support/backlog inventory: [Format coverage](docs/FORMAT_COVERAGE.md).
 
 If docs and code disagree, trust code.

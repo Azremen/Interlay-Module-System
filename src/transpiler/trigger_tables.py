@@ -6,7 +6,7 @@ from src.compiler.trigger_blocks import ordered_trigger_records
 from src.ir0 import ModuleDocument, TriggerDefinition
 from src.interlay.triggers import TRIGGER_NAMES
 from src.transpiler.operations import ENTITY_MANAGERS, get_opcodes
-from src.transpiler.files import group_alphabetically, publish_sources
+from src.transpiler.files import combine_sources, group_alphabetically, publish_sources
 from src.transpiler.owners import python_name
 
 
@@ -36,7 +36,7 @@ def render_table(document, renderer, kind, shape):
         names.append(name)
         content.append(renderer.transpile_definition(definition, symbol))
     for filename, indices in group_alphabetically(names, kind):
-        generated[filename] = '\n\n'.join(content[index] for index in indices)
+        generated[filename] = combine_sources(content[index] for index in indices)
     return generated
 
 

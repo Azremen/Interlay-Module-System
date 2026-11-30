@@ -36,6 +36,12 @@ def inline_text(value, label, empty=False):
         token(encode_text_value(value), label)
     return value
 
+
+def numeric_vector(value, size, label):
+    if not isinstance(value, (list, tuple)) or len(value) != size:
+        raise ValueError(f'{label} requires {size} coordinates')
+    return [numeric_token(component, label) for component in value]
+
 def operations(record, field):
     if not isinstance(record[field], list):
         raise ValueError(f'{field} must be an operation list')

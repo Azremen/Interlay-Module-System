@@ -165,6 +165,6 @@ Source compilation updates canonical scene-prop IR with the other project
 documents after validation. Errors preserve previous canonical files. TXT export
 is separate and validates all supported documents before writing outputs.
 
-The PK example verifies eighteen TXT outputs: sixteen game-data files and the
+The PK example verifies thirty-one TXT outputs: twenty-nine game-data files and the
 optional global/dialogue-state name files. Scene-prop records and all their operation tokens match the
 original. This checks data reconstruction, not game runtime behavior.

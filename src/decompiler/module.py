@@ -18,7 +18,7 @@ from src.decompiler.scripts import ScriptsDecompiler
 from src.decompiler.symbols import ModuleLookup
 from src.decompiler.texts import TextResourcesDecompiler
 from src.catalog import TRIGGER_FORMATS
-from src.catalog import ENTITY_FORMATS, load_handler
+from src.catalog import ALL_FORMATS, load_handler
 from src.ir0 import ScriptsDocument
 
 
@@ -82,7 +82,7 @@ class ModuleDecompiler:
                 )
                 trigger_counts[kind] = len(document.records)
         record_counts = {}
-        for kind, spec in ENTITY_FORMATS.items():
+        for kind, spec in ALL_FORMATS.items():
             source = self.module_root / spec.filename
             if source.exists():
                 document = load_handler(spec.decompiler)(self.lookup).decompile_file(source, out_dir / spec.ir_file, script_ids)

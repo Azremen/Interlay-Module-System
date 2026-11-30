@@ -3,6 +3,7 @@
 from src.compiler.owners import compile_owner_triggers, ordered_owners
 from src.compiler.trigger_blocks import TriggerEncoder
 from src.ir0 import ModuleDocument, Param, TriggerDefinition, allocate_slots
+from src.compiler.references import reference, resolve_reference
 
 
 def ordered_presentations(records):
@@ -10,16 +11,7 @@ def ordered_presentations(records):
 
 
 def mesh_index(value):
-    if type(value) is int:
-        return value
-    if hasattr(value, 'to_ir0'):
-        value = value.to_ir0()
-    if not isinstance(value, (dict, Param)):
-        raise ValueError('Presentation background_mesh requires a numeric mesh reference or raw index')
-    param = value if isinstance(value, Param) else Param.from_dict(value)
-    if param.type != 'mesh' or type(param.index) is not int:
-        raise ValueError('Presentation background_mesh requires a numeric mesh reference or raw index')
-    return param.index
+    return Param.from_dict(reference(value, 'mesh', symbolic=True)).index
 
 
 def validate_record(record):
@@ -41,7 +33,7 @@ def compile_source(definitions, recorder, texts, maps, previous=None, modules=()
         cls = definitions[name]
         record = {
             'id': index, 'name': name, 'flags': cls.flags,
-            'background_mesh': {'type': 'mesh', 'index': mesh_index(cls.background_mesh)},
+            'background_mesh': reference(cls.background_mesh, 'mesh', symbolic=True),
             'triggers': [],
         }
         validate_record(record)
@@ -60,6 +52,7 @@ def compile_source(definitions, recorder, texts, maps, previous=None, modules=()
 class PresentationsCompiler:
     def __init__(self, operations, maps=None):
         self.triggers = TriggerEncoder(operations)
+        self.maps = operations.reference_maps() if maps is None else maps
 
     def compile(self, document):
         if document.kind != 'presentations':
@@ -69,14 +62,15 @@ class PresentationsCompiler:
         for record in records:
             validate_record(record)
             lines.append(f'prsnt_{record["name"]} {record["flags"]} '
-                         f'{mesh_index(record["background_mesh"])} {len(record["triggers"])}')
+                         f'{resolve_reference(record["background_mesh"], "mesh", self.maps)} {len(record["triggers"])}')
             lines.extend(self.triggers.compile_definition(TriggerDefinition.from_dict(trigger))
                          for trigger in record['triggers'])
         return '\n'.join(lines) + '\n'
 
 
 def metadata_references(document):
-    return iter(())
+    for record in document.records:
+        yield record['background_mesh'], 'mesh'
 
 def operation_blocks(document):
     from src.compiler.owners import embedded_blocks

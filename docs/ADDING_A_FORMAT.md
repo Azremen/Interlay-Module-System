@@ -13,6 +13,7 @@ maps the actual TXT filename explicitly, as `items` maps `item_kinds1.txt`.
 | --- | --- |
 | Compiler | `compile_source(definitions, recorder, texts, maps, previous=None, modules=())` returns a `ModuleDocument` |
 | Compiler | `validate_record(record)` validates the format's fields |
+| Compiler | Optional `validate_document(document)` checks cross-record constraints before canonical publication |
 | Compiler | `metadata_references(document)` yields `(typed_reference, reference_type)` pairs |
 | Compiler | `operation_blocks(document)` yields `(context_name, operations)` pairs |
 | Compiler | A TXT compiler constructed with `(operation_encoder, maps=None)`, exposing `compile(document)` |
@@ -28,7 +29,7 @@ without operation blocks need not inherit the operation renderer.
    imports independent of the toolchain and of project constants.
 2. Implement the three stage modules. Reuse `ModuleDocument`, shared operations,
    typed references, and allocation; keep field packing and parsing local.
-3. Add one `EntityFormat` entry with explicit compiler, parser, and writer
+3. Add one `Format` entry to `ENTITY_FORMATS` with explicit compiler, parser, and writer
    references. `PROJECT_FILES` includes it automatically. The catalog drives
    project loading, source discovery, symbol maps, GUI imports, and export routing.
 4. Choose a source layout using existing helpers. Default ordinary tables to
@@ -46,6 +47,10 @@ entry points sharing a document or source package. Their small coordinators
 merge results and publish once. Optional sidecars have their own stage files and
 update their owning document. A new non-entity format may need its own document
 coordinator; do not force geometry or configuration through entity classes.
+World-map geometry uses `DOCUMENT_FORMATS` and its own declaration discovery.
+`ALL_FORMATS` routes both categories through decompile, source generation, and
+TXT export. Document compilers receive loaded modules and discover their own
+declarations; they contribute no engine entity IDs.
 
 ## Acceptance checks
 

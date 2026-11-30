@@ -4,13 +4,17 @@ from pathlib import Path
 from src.compiler.owners import ordered_owners
 from src.ir0 import ModuleDocument, TriggerDefinition
 from src.transpiler.operations import ENTITY_MANAGERS, get_opcodes
-from src.transpiler.files import group_alphabetically, publish_sources
+from src.transpiler.files import combine_sources, group_alphabetically, publish_sources
 from src.transpiler.owners import plan_trigger_sharing, python_name
 from src.transpiler.trigger_blocks import TriggerTranspiler
 
 class AlphabeticalTranspiler(TriggerTranspiler):
     has_triggers = False
     header_module = None
+    reserved_names = ()
+
+    def validate_document(self, document):
+        pass
 
     def operation_methods(self, record):
         return []
@@ -24,6 +28,7 @@ class AlphabeticalTranspiler(TriggerTranspiler):
         if document.kind != self.kind or document.version != self.version:
             raise ValueError(f'Unsupported {document.kind} version')
         self.document = document
+        self.validate_document(document)
         records = ordered_owners(document.records, document.kind)
         for record in records:
             self.validate_record(record)
@@ -34,7 +39,7 @@ class AlphabeticalTranspiler(TriggerTranspiler):
         if self.has_triggers:
             definitions, attachments, shared = plan_trigger_sharing(records)
             if shared:
-                generated['common_triggers.py'] = '\n\n'.join(
+                generated['common_triggers.py'] = combine_sources(
                     self.transpile_definition(TriggerDefinition.from_dict(definitions[key]), symbol)
                     for key, symbol in shared.items())
         header = importlib.import_module('src.interlay.' + self.header_module) if self.header_module else None
@@ -44,6 +49,7 @@ class AlphabeticalTranspiler(TriggerTranspiler):
                     *(info['name'] for info in get_opcodes().values() if info.get('name')), *shared.values()}
         if header:
             reserved.update(vars(header))
+        reserved.update((self.class_name, *self.reserved_names))
         used = set(reserved)
         symbols = []
         for r in records:
@@ -93,7 +99,7 @@ class AlphabeticalTranspiler(TriggerTranspiler):
             content.append('\n\n'.join(prefix))
         groups = group_alphabetically([r['name'] for r in records], self.kind)
         for filename, indices in groups:
-            generated[filename] = '\n\n'.join(content[i] for i in indices)
+            generated[filename] = combine_sources(content[i] for i in indices)
         generated.update(self.extra_sources(document))
         publish_sources(directory, generated)
         report = {'records': len(records), 'files': len(groups), 'shared_classes': len(shared), 'local_classes': local_count}

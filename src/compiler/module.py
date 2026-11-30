@@ -9,7 +9,7 @@ from src.compiler.operations import OperationEncoder
 from src.compiler.texts import TextResourcesCompiler
 from src.catalog import TRIGGER_FORMATS
 from src.compiler.dialog_states import export_dialogue_states
-from src.catalog import ENTITY_FORMATS, load_handler
+from src.catalog import ALL_FORMATS, load_handler
 from src.ir0 import ScriptsFile, TextResourcesDocument, ModuleDocument
 
 
@@ -35,7 +35,7 @@ def export_module(ir0_dir: str, output_dir: str):
             if document.kind != kind:
                 raise ValueError(f'{path.name}: expected {kind} document')
             outputs[f'{kind}.txt'] = load_handler(TRIGGER_FORMATS[kind].compiler)(compiler).compile(document)
-    for kind, spec in ENTITY_FORMATS.items():
+    for kind, spec in ALL_FORMATS.items():
         path = source / f'{kind}.json'
         if path.exists():
             document = ModuleDocument.from_dict(json.loads(path.read_text(encoding='utf-8')))

@@ -18,6 +18,19 @@ from .troops import Troop, Attributes, WeaponProficiencies, InventorySlot
 from .items import Item, ItemMesh, ItemStats
 from .sounds import Sound, SoundFile, SoundSample
 from .animations import Action, Animation
+from .quests import Quest
+from .info_pages import InfoPage
+from .meshes import Mesh
+from .postfx import PostFX
+from .music import Track
+from .party_templates import PartyTemplate, TroopStack
+from .factions import Faction
+from .skills import Skill
+from .parties import Party, PartyStack
+from .scenes import Scene
+from .particle_systems import ParticleSystem
+from .skins import Skin, FaceKey, FaceTexture, SkinVoice, FaceConstraint
+from .map import MapGeometry, MapFace
 from .map_icons import MapIcon
 from .tableau_materials import Tableau
 from .menus import Menu, MenuOption
@@ -40,6 +53,10 @@ from .refs import (
 __all__ = [
     'MissionTemplate', 'SpawnRecord', 'Presentation', 'SceneProp',
     'Troop', 'Attributes', 'WeaponProficiencies', 'InventorySlot',
+    'Quest', 'InfoPage', 'Mesh', 'PostFX', 'Track', 'PartyTemplate', 'TroopStack',
+    'Faction', 'Skill',
+    'Party', 'PartyStack', 'Scene', 'ParticleSystem',
+    'Skin', 'FaceKey', 'FaceTexture', 'SkinVoice', 'FaceConstraint', 'MapGeometry', 'MapFace',
     'Action', 'Animation',
     'Sound', 'SoundFile', 'SoundSample',
     'Item', 'ItemMesh', 'ItemStats', 'MapIcon', 'Tableau', 'Menu', 'MenuOption',

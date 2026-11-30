@@ -1,4 +1,4 @@
-"""Nonempty, module-independent reconstruction of all five record formats."""
+"""Nonempty, module-independent reconstruction of every supported table and geometry."""
 
 import ast
 import copy
@@ -12,7 +12,7 @@ import unittest
 from src.compiler.module import export_module
 from src.compiler.operations import OperationEncoder
 from src.compiler.source import ProjectCompiler
-from src.catalog import ENTITY_FORMATS as FORMATS, load_handler
+from src.catalog import ALL_FORMATS as FORMATS, load_handler
 from src.decompiler.module import ModuleDecompiler
 from src.decompiler.tokens import skip_operations
 import importlib
@@ -87,7 +87,15 @@ class RecordsPipelineTests(unittest.TestCase):
                              (2133, (1 << 56) | 3, (20 << 56) | 1),
                              (2133, (1 << 56) | 4, (4 << 56) | 1),
                              (2133, (1 << 56) | 5, (16 << 56) | 1),
-                             (2133, (1 << 56) | 6, (25 << 56) | 1))
+                             (2133, (1 << 56) | 6, (25 << 56) | 1),
+                             (2133, (1 << 56) | 7, (7 << 56) | 1),
+                             (2133, (1 << 56) | 8, (8 << 56) | 1),
+                             (2133, (1 << 56) | 9, (23 << 56) | 1),
+                             (2133, (1 << 56) | 10, (6 << 56) | 1),
+                             (2133, (1 << 56) | 11, (19 << 56) | 1),
+                             (2133, (1 << 56) | 12, (9 << 56) | 1),
+                             (2133, (1 << 56) | 13, (10 << 56) | 1),
+                             (2133, (1 << 56) | 14, (14 << 56) | 1))
             full = '-19.000000 0.000000 0.000000 0 ' + linked_ops
             simple = '-60.000000 ' + linked_ops
             expected['mission_templates.txt'] = 'missionsfile version 1\n2\n' + ''.join(
@@ -106,12 +114,40 @@ class RecordsPipelineTests(unittest.TestCase):
                                       'snd_z_sound 1 2 0 0 1 5\nsnd_a_sound 0 0\n')
             expected['actions.txt'] = ('2\nz_action 0 0 2\n1e0 human 20 10 268435458 58726 0 -0.0 0 0.25\n'
                                        '1e0 human 20 10 268435458 58726 0 -0.0 0 0.25\na_action 0 0 0\n')
+            expected['quests.txt'] = 'questsfile version 1\n2\nqst_z_quest First 3 First_text\nqst_a_quest Second 0 Second_text\n'
+            expected['info_pages.txt'] = 'infopagesfile version 1\n2\nip_z_page First First_text\nip_a_page Second Second_text\n'
+            expected['meshes.txt'] = ('2\nmesh_z_mesh 1 resource_a 0 0 0 0 0 0 1 1 1\n'
+                                       'mesh_a_mesh 0 resource_b 1e0 0 0 0 0 0 1 1 1\n')
+            expected['postfx.txt'] = ('postfx_paramsfile version 1\n2\npfx_z_fx 1 3 ' + '1 2 3 4 ' * 3
+                                      + '\npfx_a_fx 0 0 ' + '0 0 0 0 ' * 3 + '\n')
+            expected['party_templates.txt'] = ('partytemplatesfile version 1\n2\n'
+                'pt_z_template First 257 1 0 7 1 2 4 1 -1 0 1 1 0 -1 -1 -1\n'
+                'pt_a_template Second 0 0 -1 0 -1 -1 -1 -1 -1 -1\n')
+            expected['music.txt'] = '2\nsame.ogg 512 1536\nsame.ogg 4096 0\n'
+            expected['factions.txt'] = ('factionsfile version 1\n2\nfac_z_faction First 1 123\n1e0 -0.0\n1 First_rank\n'
+                                        'fac_a_faction Second 0 0\n0.25 0.000000\n0\n')
+            expected['skills.txt'] = '2\nskl_z_skill First 17 10 First_text\nskl_a_skill Second 2 15 Second_text\n'
+            expected['parties.txt'] = ('partiesfile version 1\n2 2\n' + ''.join(
+                f'1 {i} {i} p_{name} Party 257 1 1 1 7 8 1 1 1 1e0 -0.0 2 3 4 5 0.0 1 1 4 2 1\n-0.000000\n'
+                for i, name in enumerate(('z_party', 'a_party'))))
+            expected['scenes.txt'] = ('scenesfile version 1\n2\n' + ''.join(
+                f'scn_{name} Scene 256 none none 0 0 100 100 -1e0 0x123\n3 0 100000 1\n1 1\nouter_mesh\n'
+                for name in ('z_scene', 'a_scene')))
+            expected['particle_systems.txt'] = ('particle_systemsfile version 1\n2\n' + ''.join(
+                f'psys_{name} 258 particle_mesh 2 ' + '1e0 ' * 5 + '0 0 1 1 ' * 5 + '0 0 0 1 2 3 0 -0.0 1\n'
+                for name in ('z_particle', 'a_particle')))
+            expected['skins.txt'] = ('skins_file version 1\n2\n' + ''.join(
+                f'{name} 1 body calf hand head 1 skinkey_face 10 0 -0.0 1e0 Face_key '
+                '1 hair 1 beard 1 hair_tex 1 beard_tex 1 face_tex 123 1 1 hair_tex 321 '
+                '2 0 snd_z_sound 1 snd_unknown skel 1e0 0 1 1 -0.0 -1 2 1e0 0 -1e0 1\n'
+                for name in ('z_skin', 'a_skin')))
+            expected['map.txt'] = '4\n0 0 0\n1e0 0 0\n1 1 -0.0\n0 1 0\n1\n15 1 4 0 1 2 3\n'
             for filename, content in expected.items():
                 (module / filename).write_text(content)
             with contextlib.redirect_stdout(io.StringIO()):
                 result = ModuleDecompiler(str(module)).decompile(str(root / 'ir0'))
                 transpile_module(Path(str(root / 'ir0/scripts.json')).parent, str(root / 'src'), scripts_filename=Path(str(root / 'ir0/scripts.json')).name)
-            self.assertEqual(result.record_counts, {kind: (3 if kind == 'dialogues' else 2) for kind in FORMATS})
+            self.assertEqual(result.record_counts, {kind: (3 if kind == 'dialogues' else 1 if kind == 'map' else 2) for kind in FORMATS})
             troops = json.loads((root / 'ir0/troops.json').read_text())['records']
             self.assertEqual(troops[0]['inventory'][0]['item'], {'type': 'item', 'id': 'z_item'})
             self.assertEqual(troops[0]['upgrade_troops'][0], {'type': 'troop', 'id': 'a_unit'})
@@ -125,7 +161,8 @@ class RecordsPipelineTests(unittest.TestCase):
             # The common exporter also works directly, with maps supplied independently
             # of the operation encoder's own loaded tables.
             document = ModuleDocument.from_dict(json.loads((root / 'ir0/troops.json').read_text()))
-            encoded = load_handler(FORMATS['troops'].compiler)(OperationEncoder(), {'item': {'z_item': 0, 'a_item': 1}}).compile(document)
+            encoded = load_handler(FORMATS['troops'].compiler)(OperationEncoder(),
+                {'item': {'z_item': 0, 'a_item': 1}, 'faction': {'z_faction': 0, 'a_faction': 1}}).compile(document)
             self.assertEqual(encoded.split(), expected['troops.txt'].split())
 
     def test_registered_adapters_preserve_absent_packages_and_clear_empty_packages(self):
@@ -138,7 +175,8 @@ class RecordsPipelineTests(unittest.TestCase):
             for kind, spec in adapters.items():
                 directory = root / 'src' / kind
                 directory.mkdir()
-                body = 'background_mesh = 0' if kind == 'presentations' else 'pass'
+                body = {'presentations': 'background_mesh = 0', 'meshes': 'resource = "mesh"',
+                        'music': 'filename = "track.ogg"'}.get(kind, 'pass')
                 (directory / 'definitions.py').write_text(
                     f'from interlay.{kind} import {spec.class_name}\nclass unit({spec.class_name}):\n    {body}\n')
             self.build(root)
@@ -153,7 +191,7 @@ class RecordsPipelineTests(unittest.TestCase):
             for kind, spec in adapters.items():
                 self.assertEqual(json.loads((root / 'ir0' / f'{kind}.json').read_text())['records'], [])
                 self.assertEqual((root / 'output' / spec.filename).read_text().split(),
-                                 {'troops': 'troopsfile version 2 0', 'mission_templates': 'missionsfile version 1 0', 'presentations': 'presentationsfile version 1 0', 'scene_props': 'scene_propsfile version 1 0', 'sounds': 'soundsfile version 3 0 0', 'animations': '0'}[kind].split())
+                                 {'troops': 'troopsfile version 2 0', 'mission_templates': 'missionsfile version 1 0', 'presentations': 'presentationsfile version 1 0', 'scene_props': 'scene_propsfile version 1 0', 'sounds': 'soundsfile version 3 0 0', 'animations': '0', 'quests': 'questsfile version 1 0', 'info_pages': 'infopagesfile version 1 0', 'meshes': '0', 'postfx': 'postfx_paramsfile version 1 0', 'party_templates': 'partytemplatesfile version 1 0', 'music': '0', 'factions': 'factionsfile version 1 0', 'skills': '0', 'parties': 'partiesfile version 1 0 0', 'scenes': 'scenesfile version 1 0', 'particle_systems': 'particle_systemsfile version 1 0', 'skins': 'skins_file version 1 0', 'map': '0 0'}[kind].split())
 
     def test_full_nonempty_five_format_roundtrip_and_fresh_source_build(self):
         with tempfile.TemporaryDirectory() as temp:
