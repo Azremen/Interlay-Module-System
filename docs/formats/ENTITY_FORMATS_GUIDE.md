@@ -9,6 +9,12 @@ Shared operation and source-layout helpers contain no format-name dispatcher.
 These codecs are generic: no module profiles, project-constant imports,
 semantic role inference, or recovered macros.
 
+Native repeats some item TXT identifiers. Each numeric item keeps a unique
+logical source name; repeated exported identifiers are retained in the optional
+`Item.identifier` field (without `itm_`). The compiler resolves references using
+logical names and numeric slots, and exports the original identifier. No item is
+deduplicated. Generated suffixes also avoid colliding with real item names.
+
 | TXT | Canonical IR | Source base/package | Supported version |
 | --- | --- | --- | --- |
 | `troops.txt` | `troops.json` | `Troop`, `src/troops/` | `troopsfile version 2` |

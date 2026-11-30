@@ -29,6 +29,8 @@ class ItemsTranspiler(AlphabeticalTranspiler):
             header_imports.update(names)
             return text
         additional.update(('ItemMesh', 'ItemStats'))
+        if 'identifier' in r:
+            attributes['identifier'] = repr(r['identifier'])
         for field in ('display_name', 'plural_name'):
             attributes[field] = repr(r[field])
         attributes['meshes'] = '[' + ', '.join(f'ItemMesh({m["resource"]!r}, modifier={m["modifier"]})' for m in r['meshes']) + ']'

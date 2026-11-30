@@ -1,5 +1,7 @@
 """Token stream mechanics shared by format-specific TXT parsers."""
 from pathlib import Path
+from src.project.text import read_module_text
+
 from src.ir0 import ModuleDocument
 
 def skip_operations(tokens):
@@ -15,7 +17,8 @@ def skip_operations(tokens):
             int(next(tokens))
     return []
 
-def parse_table(content, *, kind, filename, header, prefix, version, read_record, validate, parse_operations, metadata=None, repeated_names=False):
+def parse_table(content, *, kind, filename, header, prefix, version, read_record, validate, parse_operations,
+                metadata=None, repeated_names=False, repeat_suffix='_line', identifier_field=None):
     lines = [line.strip() for line in content.splitlines() if line.strip()]
     if not lines:
         raise ValueError(f'Empty {filename}')
@@ -41,11 +44,13 @@ def parse_table(content, *, kind, filename, header, prefix, version, read_record
             name = logical
             if repeated_names:
                 while name in names:
-                    name += '_line'
+                    name += repeat_suffix
             elif name in names:
                 raise ValueError(f'Duplicate {kind} identifier: {name}')
             names.add(name)
             record = {'id': index, 'name': name}
+            if identifier_field is not None and name != logical:
+                record[identifier_field] = logical
             read_record(record, logical, tokens, count, block, parse_operations)
             validate(record)
             records.append(record)
@@ -58,6 +63,6 @@ def parse_table(content, *, kind, filename, header, prefix, version, read_record
 
 class DocumentWriter:
     def decompile_file(self, input_path, output_path, script_ids=()):
-        document = self.parse(Path(input_path).read_text(encoding='utf-8'), script_ids)
+        document = self.parse(read_module_text(input_path), script_ids)
         Path(output_path).write_text(document.to_json(), encoding='utf-8')
         return document

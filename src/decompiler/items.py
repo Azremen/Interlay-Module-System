@@ -21,7 +21,9 @@ def read_record(r, logical, tokens, count, block, parse_operations):
         r['triggers'].append(definition.to_dict())
 
 def parse_document(content, parse_operations, metadata=None):
-    return parse_table(content, kind='items', filename='item_kinds1.txt', header='itemsfile', prefix='itm_', version=3, read_record=read_record, validate=validate_record, parse_operations=parse_operations, metadata=metadata, repeated_names=False)
+    return parse_table(content, kind='items', filename='item_kinds1.txt', header='itemsfile', prefix='itm_', version=3,
+                       read_record=read_record, validate=validate_record, parse_operations=parse_operations, metadata=metadata,
+                       repeated_names=True, repeat_suffix='_record', identifier_field='identifier')
 
 def scan_ids(content):
     return [r["name"] for r in parse_document(content, skip_operations).records]

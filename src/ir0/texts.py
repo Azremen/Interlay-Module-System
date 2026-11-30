@@ -158,10 +158,10 @@ class TextResourcesDocument:
         return match.group(1).strip(), match.group(2)
 
     def _find_entry(self, entry_id: str) -> Optional[TextEntry]:
-        for entry in self.entries:
-            if entry.key == entry_id:
-                return entry
-        return None
+        matches = [entry for entry in self.entries if entry.key == entry_id]
+        if len(matches) > 1:
+            raise ValueError(f'Ambiguous text localization {entry_id!r}; reference a declaration or numeric ID')
+        return matches[0] if matches else None
 
     def to_module_text_token(self, entry_id: str) -> str:
         """Convert a text entry to module-system level token.
@@ -205,14 +205,29 @@ class TextResourcesDocument:
             raise ValueError("Localization must be a nonempty key without whitespace")
         suffix = 1
         while True:
-            existing = self._find_entry(prefix + localization)
+            matches = [entry for entry in self.entries if entry.key == prefix + localization]
+            if id is not None and not automatic:
+                pinned = [entry for entry in self.entries if entry.kind == kind and entry.id == id]
+                if pinned:
+                    existing = pinned[0]
+                    if existing.localization == localization and encode_text_value(existing.value) == encode_text_value(value):
+                        return existing
+                    raise ValueError(f'Conflicting definition for numeric {kind} ID {id}')
+                # Explicit slots distinguish repeated imported localization keys.
+                if matches and all(entry.id is not None for entry in matches):
+                    entry = TextEntry(id=id, localization=localization, value=value, kind=kind)
+                    self.entries.append(entry)
+                    return entry
+            if len(matches) > 1 and not automatic:
+                raise ValueError(f'Ambiguous text localization {prefix + localization!r}; supply a numeric ID')
+            existing = matches[0] if matches else None
             if existing is None:
                 entry = TextEntry(id=id, localization=localization, value=value, kind=kind)
                 self.entries.append(entry)
                 return entry
             same_value = encode_text_value(existing.value) == encode_text_value(value)
             compatible_id = id is None or existing.id is None or id == existing.id
-            if same_value and compatible_id:
+            if same_value and compatible_id and len(matches) == 1:
                 if id is not None:
                     existing.id = id
                 return existing
@@ -227,7 +242,7 @@ class TextResourcesDocument:
 
     def allocate_ids(self) -> None:
         """Resolve numeric positions independently for strings and quick strings."""
-        keys = set()
+        keys = {}
         for entry in self.entries:
             if entry.kind not in ("string", "quick_string"):
                 raise ValueError(f"Unknown text kind: {entry.kind!r}")
@@ -237,11 +252,14 @@ class TextResourcesDocument:
                 raise ValueError("Text values must be strings")
             if not isinstance(entry.localization, str) or not entry.localization or re.search(r"\s", entry.localization):
                 raise ValueError(f"Invalid localization key: {entry.localization!r}")
-            if entry.key in keys:
-                raise ValueError(f"Duplicate text localization: {entry.key}")
-            keys.add(entry.key)
+            keys.setdefault(entry.key, []).append(entry)
+        for key, entries in keys.items():
+            if len(entries) > 1 and any(entry.id is None or entry.id == -1 for entry in entries):
+                raise ValueError(f'Repeated text localization {key!r} requires explicit numeric IDs')
         for kind in ("string", "quick_string"):
-            entries = {entry.key: entry for entry in self.entries if entry.kind == kind}
+            ordered = sorted((entry for entry in self.entries if entry.kind == kind), key=lambda entry: entry.key)
+            width = len(str(len(ordered)))
+            entries = {f'{position:0{width}d}': entry for position, entry in enumerate(ordered)}
             for index, key in enumerate(allocate_slots({key: entry.id for key, entry in entries.items()})):
                 entries[key].id = index
         self.entries.sort(key=lambda entry: (entry.kind == "quick_string", entry.id))

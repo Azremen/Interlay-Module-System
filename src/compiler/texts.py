@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from src.ir0 import TextResourcesDocument, encode_text_value
+from src.project.text import write_module_text
 
 
 class TextResourcesCompiler:
@@ -19,7 +20,7 @@ class TextResourcesCompiler:
         directory = Path(output_dir)
         directory.mkdir(parents=True, exist_ok=True)
         for filename, content in tables.items():
-            (directory / filename).write_text(content, encoding='utf-8')
+            write_module_text(directory / filename, content)
         print(f'Exported {len(document.entries)} texts to {directory}')
 
 

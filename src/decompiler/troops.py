@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import re
 
+from src.project.text import read_module_text
+
 from src.compiler.troops import ATTRIBUTE_FIELDS, PROFICIENCY_FIELDS, validate_record
 from src.ir0 import ModuleDocument, decode_text_value
 
@@ -71,7 +73,7 @@ class TroopsDecompiler:
         return ModuleDocument('troops', 'troops.txt', 2, lines[0], records)
 
     def decompile_file(self, input_path, output_path, script_ids=()):
-        document = self.parse(Path(input_path).read_text(encoding='utf-8'))
+        document = self.parse(read_module_text(input_path))
         Path(output_path).write_text(json.dumps(document.to_dict(), indent=2), encoding='utf-8')
         return document
 

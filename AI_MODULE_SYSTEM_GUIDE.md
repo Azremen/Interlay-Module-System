@@ -14,7 +14,7 @@ See [Pipeline architecture](docs/architecture/PIPELINE.md) and
 
 `game_variables.txt` is outside module-system scope.
 
-Implemented scope (all 31 in-scope PK TXT files):
+Implemented scope (all 31 in-scope PK and Native TXT files):
 1. Script opcodes and params
 2. Text resources (`strings.txt` + `quick_strings.txt`)
 3. Standalone simple/full triggers and reusable embedded-trigger block machinery
@@ -30,6 +30,12 @@ Implemented scope (all 31 in-scope PK TXT files):
 13. Factions and skills; exact directed relation matrices, SDK-style symmetric authoring, named troop faction/skill references
 14. Parties, scenes, particles, and skins; ordered linked/nested data and preserved raw fields
 15. World-map geometry; a separate document declaration with vertices and polygon faces, no entity ID or tag
+
+Native compatibility: preserve legacy bytes through `project/text.py` lossless
+TXT I/O. Repeated localization keys require distinct pinned numeric IDs and must
+not become ambiguous named references. Item TXT identifiers may repeat; unique
+logical names plus optional `Item.identifier` preserve every numeric row. The
+opcode database/runtime include legacy `jump_to_scene` (1910).
 
 ## Source Of Truth Files
 

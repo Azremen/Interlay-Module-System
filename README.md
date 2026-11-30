@@ -1,7 +1,7 @@
 # Interlay Module System
 
 A Warband module toolchain: **TXT → IR0 → editable Python → IR0 → TXT**.
-All 31 in-scope TXT files in the PK snapshot have reconstruction pipelines;
+All 31 in-scope TXT files in the PK and Native snapshots have reconstruction pipelines;
 `game_variables.txt` remains an independent configuration file outside scope.
 Python runs as macros that emit game operations. Successful compilation updates
 canonical project IR; exporting game TXT files is a separate action.

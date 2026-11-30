@@ -1,5 +1,7 @@
 """Optional variables.txt sidecar import."""
 from pathlib import Path
+from src.project.text import read_module_text
+
 from src.ir0.variables import GlobalVariablesTable
 
 
@@ -8,7 +10,7 @@ def read_names(path):
     table = GlobalVariablesTable()
     if path.exists():
         seen = set()
-        for index, line in enumerate(path.read_text(encoding='utf-8').splitlines()):
+        for index, line in enumerate(read_module_text(path).splitlines()):
             name = line.strip()
             if name in seen:
                 raise ValueError(f'Duplicate name in variables.txt: {name}')

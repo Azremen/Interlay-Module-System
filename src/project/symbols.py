@@ -1,5 +1,6 @@
 """Project symbol maps used by operation and metadata encoders."""
 import json
+from collections import Counter
 from pathlib import Path
 from src.ir0 import Param, encode_param, TextResourcesDocument
 from src.catalog import ENTITY_FORMATS
@@ -23,9 +24,11 @@ class SymbolResolver:
             return
         document = TextResourcesDocument.load(str(p))
         document.allocate_ids()
+        counts = Counter(entry.key for entry in document.entries)
         for entry in document.entries:
             table = self._qstring_to_index if entry.kind == 'quick_string' else self._string_to_index
-            table[entry.localization] = entry.id
+            if counts[entry.key] == 1:
+                table[entry.localization] = entry.id
 
     def load_script_map(self, scripts_file: ScriptsFile):
         self._script_to_index = {}

@@ -11,6 +11,7 @@ from src.catalog import TRIGGER_FORMATS
 from src.compiler.dialog_states import export_dialogue_states
 from src.catalog import ALL_FORMATS, load_handler
 from src.ir0 import ScriptsFile, TextResourcesDocument, ModuleDocument
+from src.project.text import write_module_text
 
 
 def export_module(ir0_dir: str, output_dir: str):
@@ -50,7 +51,7 @@ def export_module(ir0_dir: str, output_dir: str):
     directory = Path(output_dir)
     directory.mkdir(parents=True, exist_ok=True)
     for filename, content in outputs.items():
-        (directory / filename).write_text(content, encoding='utf-8')
+        write_module_text(directory / filename, content)
     print(f'Exported {len(scripts.scripts)} scripts across {len(outputs)} TXT files to {directory}')
 
 

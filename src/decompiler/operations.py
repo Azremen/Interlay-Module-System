@@ -1,6 +1,7 @@
 """Shared operation-block parsing for scripts and embedded owners."""
 
 from typing import Iterator, List
+from collections import Counter
 
 from src.ir0 import Operation, decode_opcode, decode_params
 from src.decompiler.symbols import ModuleLookup
@@ -11,6 +12,8 @@ class OperationDecompiler:
         self.lookup = lookup
         self._string_ids = lookup.string_ids()
         self._quick_string_ids = lookup.quick_string_ids()
+        self._string_counts = Counter(self._string_ids)
+        self._quick_string_counts = Counter(self._quick_string_ids)
         self._additional_ids = lookup.operation_entity_ids()
         self._global_ids = {r['id']: r['name'] for r in lookup.global_variables().records if r['name'] is not None}
 
@@ -51,10 +54,12 @@ class OperationDecompiler:
                         continue
                 if typed_param.type in ("string", "qstr") and isinstance(typed_param.index, int):
                     tag = self._raw_param_tag(raw_param)
-                    if tag == 3 and 0 <= typed_param.index < len(self._string_ids):
+                    if (tag == 3 and 0 <= typed_param.index < len(self._string_ids)
+                            and self._string_counts[self._string_ids[typed_param.index]] == 1):
                         normalized_params.append({"type": "string", "id": self._string_ids[typed_param.index]})
                         continue
-                    if tag == 22 and 0 <= typed_param.index < len(self._quick_string_ids):
+                    if (tag == 22 and 0 <= typed_param.index < len(self._quick_string_ids)
+                            and self._quick_string_counts[self._quick_string_ids[typed_param.index]] == 1):
                         normalized_params.append({"type": "string", "id": f"!{self._quick_string_ids[typed_param.index]}"})
                         continue
 

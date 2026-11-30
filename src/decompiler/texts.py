@@ -25,22 +25,8 @@ class TextResourcesDecompiler:
         first_quick_line = lookup.lines('quick_strings.txt')[0].strip()
         quick_header = first_quick_line.split()[0] if ' version ' in first_quick_line else None
 
-        seen_ids = set()
-        merged: List[TextEntry] = []
-
-        for entry in strings_entries:
-            if entry.key in seen_ids:
-                raise ValueError(f"Duplicate string id in strings.txt: '{entry.localization}'")
-            merged.append(entry)
-            seen_ids.add(entry.key)
-
-        for entry in quick_entries:
-            if entry.key in seen_ids:
-                raise ValueError(
-                    f"Duplicate id across strings and quick_strings: '{entry.key}'"
-                )
-            merged.append(entry)
-            seen_ids.add(entry.key)
+        # Localization keys are not numeric identities: Native repeats some keys.
+        merged: List[TextEntry] = [*strings_entries, *quick_entries]
 
         return TextResourcesDocument(
             strings_version=strings_version,

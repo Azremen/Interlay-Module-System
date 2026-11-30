@@ -2095,6 +2095,11 @@
     "params": 1,
     "signature": "finish_mission, <delay_in_seconds>"
   },
+  "1910": {
+    "name": "jump_to_scene",
+    "params": 2,
+    "signature": "jump_to_scene, <scene_id>, <entry_no>"
+  },
   "1911": {
     "name": "set_jump_mission",
     "params": 1,

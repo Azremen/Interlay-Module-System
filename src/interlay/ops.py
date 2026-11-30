@@ -2946,6 +2946,10 @@ def finish_mission(*args) -> None:
     """finish_mission, delay_in_seconds"""
     record_op('finish_mission', *args)
 
+def jump_to_scene(*args) -> None:
+    """jump_to_scene, <scene_id>, <entry_no>"""
+    record_op('jump_to_scene', *args)
+
 def set_jump_mission(*args) -> None:
     """set_jump_mission, mission_template_id"""
     record_op('set_jump_mission', *args)

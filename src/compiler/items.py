@@ -28,6 +28,8 @@ def normalize_item_stats(value):
 
 def validate_record(record):
     token(record['name'], 'items name')
+    if 'identifier' in record:
+        token(record['identifier'], 'item TXT identifier')
     for field in ('display_name', 'plural_name'):
         inline_text(record[field], field)
     for field in ('flags', 'capabilities', 'value', 'modifier_bits'):
@@ -58,6 +60,8 @@ def compile_source(definitions, recorder, texts, maps, previous=None, modules=()
         cls = definitions[name]
         owner = 'items/' + name
         record = {'name': name, 'id': index}
+        if cls.identifier is not None:
+            record['identifier'] = cls.identifier
         record.update(display_name=cls.display_name if cls.display_name is not None else name,
                       plural_name=cls.plural_name if cls.plural_name is not None else (cls.display_name if cls.display_name is not None else name),
                       flags=cls.flags, capabilities=cls.capabilities, value=cls.value, modifier_bits=cls.modifier_bits,
@@ -98,7 +102,7 @@ class ItemsCompiler:
         lines = ['itemsfile version 3'] + [str(len(records))]
         for r in records:
             validate_record(r)
-            parts = ['itm_' + r['name'], text(r['display_name']), text(r['plural_name']), str(len(r['meshes']))]
+            parts = ['itm_' + r.get('identifier', r['name']), text(r['display_name']), text(r['plural_name']), str(len(r['meshes']))]
             parts.extend(str(value) for mesh in r['meshes'] for value in (mesh['resource'], mesh['modifier']))
             parts.extend(str(r[field]) for field in ('flags', 'capabilities', 'value', 'modifier_bits'))
             parts.extend(numeric_token(r['stats'][field], field) if field == 'weight' else str(r['stats'][field]) for field in ITEM_STATS)

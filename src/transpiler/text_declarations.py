@@ -1,5 +1,6 @@
 """Shared declaration naming and alphabetical text-source layout."""
 from pathlib import Path
+from collections import Counter
 import re
 from src.transpiler.files import group_alphabetically
 
@@ -8,6 +9,7 @@ def render_declarations(document, kind, filename, class_name, prefix):
     generated, references = {}, {}
     used = set()
     entries = [entry for entry in document.entries if entry.kind == kind]
+    counts = Counter(entry.key for entry in entries)
     declarations = []
     symbols = []
     for entry in entries:
@@ -30,5 +32,6 @@ def render_declarations(document, kind, filename, class_name, prefix):
         module = Path(group_file).stem
         generated[group_file] = f'from interlay.text import {class_name}\n' + '\n'.join(declarations[i] for i in indices) + '\n'
         for i in indices:
-            references[entries[i].key] = (f'texts.{module}', symbols[i])
+            if counts[entries[i].key] == 1:
+                references[entries[i].key] = (f'texts.{module}', symbols[i])
     return generated, references

@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 from src.ir0 import ScriptsFile
 from src.compiler.operations import OperationEncoder
+from src.project.text import write_module_text
 
 class ScriptsCompiler:
     def __init__(self, operations=None):
@@ -33,8 +34,7 @@ class ScriptsCompiler:
             self.operations.load_script_map(scripts_file)
             result = self.compile(scripts_file)
 
-            with open(output_path, 'w', encoding='utf-8') as f:
-                f.write(result)
+            write_module_text(output_path, result)
 
             print(f"Compiled {len(scripts_file.scripts)} scripts to {output_path}")
 

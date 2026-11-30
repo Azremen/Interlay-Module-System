@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 from typing import Dict, List, Tuple
 
+from src.project.text import read_module_text
+
 from src.ir0 import TextEntry, decode_text_value
 from src.ir0.variables import GlobalVariablesTable
 
@@ -49,7 +51,7 @@ class ModuleLookup:
         if self._operation_entity_ids is None:
             from src.catalog import ENTITY_FORMATS
             self._operation_entity_ids = {
-                spec.reference_type: spec.scan_ids(self.path(spec.filename).read_text(encoding='utf-8'))
+                spec.reference_type: spec.scan_ids(read_module_text(self.path(spec.filename)))
                 for spec in ENTITY_FORMATS.values()
                 if spec.reference_type is not None and self.path(spec.filename).exists()
             }
@@ -79,21 +81,20 @@ class ModuleLookup:
         if not p.exists():
             raise FileNotFoundError(f"Missing required file: {p}")
 
-        with open(p, "r", encoding="utf-8") as f:
-            lines = [ln.rstrip("\n") for ln in f if ln.strip()]
+        lines = [line for line in read_module_text(p).splitlines() if line.strip()]
         self._lines_cache[filename] = lines
         return lines
 
     def parse_strings(self):
         from src.decompiler.strings import parse
         if self._strings_cache is None:
-            self._strings_cache = parse(self.path('strings.txt').read_text(encoding='utf-8'))
+            self._strings_cache = parse(read_module_text(self.path('strings.txt')))
         return self._strings_cache
 
     def parse_quick_strings(self):
         from src.decompiler.quick_strings import parse
         if self._quick_strings_cache is None:
-            self._quick_strings_cache = parse(self.path('quick_strings.txt').read_text(encoding='utf-8'))
+            self._quick_strings_cache = parse(read_module_text(self.path('quick_strings.txt')))
         return self._quick_strings_cache
 
     def string_ids(self) -> List[str]:

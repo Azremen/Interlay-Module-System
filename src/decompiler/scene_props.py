@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import re
 
+from src.project.text import read_module_text
+
 from src.compiler.scene_props import validate_record
 from src.decompiler.operations import OperationDecompiler
 from src.ir0 import ModuleDocument, TriggerDefinition
@@ -55,7 +57,7 @@ class ScenePropsDecompiler(OperationDecompiler):
                               version=int(match.group(1)), header=lines[0], records=records)
 
     def decompile_file(self, input_path, output_path, script_ids):
-        document = self.parse(Path(input_path).read_text(encoding='utf-8'), script_ids)
+        document = self.parse(read_module_text(input_path), script_ids)
         Path(output_path).write_text(json.dumps(document.to_dict(), indent=2), encoding='utf-8')
         return document
 

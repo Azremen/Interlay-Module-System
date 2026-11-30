@@ -52,11 +52,15 @@ No TXT formats remain in the agreed module-system scope.
 `game_variables.txt` is an independent configuration file. It is not imported,
 compiled, exported, or counted as unfinished work. SceneObj binaries and other
 referenced game assets remain external to these TXT reconstruction pipelines.
+Native also includes `tag_uses.txt` and `variable_uses.txt` build-use diagnostics;
+the Native example preserves those as snapshot-only inputs.
 
 ## Verification
 
 - Generic fixtures cover all 23 entity formats and the geometry document together.
 - PK reconstruction preserves every token across all 31 supported TXT outputs, including fresh source builds.
-- All 90 tests pass; nonempty fixtures cover empty PK tables and invalid-build recovery.
+- Native reconstruction preserves all 920,229 byte tokens across the same 31 outputs, including a fresh source build.
+- Native regressions cover legacy bytes, repeated localization/item identifiers, and `jump_to_scene`.
+- All 92 tests pass; nonempty fixtures cover empty PK tables and invalid-build recovery.
 - Grouped generated files consolidate module-level imports.
 - All three isolated examples rebuild. Gameplay has not been tested.

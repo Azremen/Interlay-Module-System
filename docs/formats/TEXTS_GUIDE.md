@@ -43,6 +43,17 @@ characters. Conflicting explicit declarations fail compilation. Identical
 declarations can share one entry; different explicit keys remain distinct even
 when their text is identical.
 
+Imported tables may repeat a localization key, as stock Native does. Entries
+with explicit, distinct numeric IDs remain separate even when their keys or
+values match. Reference their declaration objects or numeric slots; a bare named
+reference to a repeated key is ambiguous and fails compilation. Decompilation
+keeps ambiguous operation references numeric. Unique keys still use named imports.
+Repeated keys without explicit numeric IDs remain invalid.
+
+Module TXT I/O preserves legacy non-UTF-8 bytes using UTF-8 surrogate escaping.
+Those bytes appear as escaped literals in Python/JSON and are restored during
+TXT export. Valid UTF-8 text is unchanged; no legacy codec is guessed.
+
 ## Automatic text
 
 Both declaration types can omit localization and numeric IDs:

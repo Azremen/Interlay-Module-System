@@ -7,6 +7,8 @@ Parses compiled scripts.txt and outputs scripts IR JSON with symbolized ids.
 import re
 from typing import List, Iterator
 
+from src.project.text import read_module_text
+
 from src.ir0 import ScriptsFile, Script
 from src.decompiler.symbols import ModuleLookup
 from src.decompiler.operations import OperationDecompiler
@@ -66,8 +68,7 @@ class ScriptsDecompiler(OperationDecompiler):
         return self.scripts_file
 
     def decompile_file(self, input_path: str, output_path: str) -> None:
-        with open(input_path, "r", encoding="utf-8") as f:
-            content = f.read()
+        content = read_module_text(input_path)
 
         result = self.parse(content)
         result.save(output_path)

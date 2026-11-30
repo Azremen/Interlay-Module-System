@@ -28,6 +28,7 @@ class ItemStats:
 
 
 class Item(TriggerOwner):
+    identifier = None
     display_name = None
     plural_name = None
     meshes = ()

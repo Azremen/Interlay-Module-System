@@ -18,7 +18,10 @@ class TextDefinition:
         context = get_current_context()
         if context is None or context.texts is None:
             raise RuntimeError('Text references require an active compilation context')
-        return {'type': 'string', 'id': self.register(context.texts).key}
+        entry = self.register(context.texts)
+        if sum(value.key == entry.key for value in context.texts.entries) > 1:
+            return {'type': 'qstr' if entry.kind == 'quick_string' else 'string', 'index': entry.id}
+        return {'type': 'string', 'id': entry.key}
 
 
 class String(TextDefinition):
