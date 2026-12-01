@@ -61,6 +61,11 @@ opcode database/runtime include legacy `jump_to_scene` (1910).
 
 If docs and code disagree, trust code.
 
+String-register and WSE2 float-register operands use plain numeric slot indices,
+for example `str_store_string(0, "Hello")` and `fadd(0, 1, 2)`. There are no
+`s0` or `fp0` constants or dedicated string/float register managers. `reg.r0`
+encodes an integer-register reference and is not a string/float slot alias.
+
 ## IR Models (Current)
 
 - `ModuleDocument`: generic module document (`kind`, `source_file`, `version`, `records`, `metadata`)

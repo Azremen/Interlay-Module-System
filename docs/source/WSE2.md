@@ -13,6 +13,11 @@ matching `interlay.header_animations`, `header_items`, `header_particle_systems`
 and `interlay.scene_props` modules. `interlay.header_flora_kinds.fkf_variant`
 provides the SDK's flora variant bit helper.
 
+String-register and WSE2 float-register operands use plain numeric slot indices,
+for example `str_store_string(0, "Hello")` and `fadd(0, 1, 2)`. There are no
+`s0` or `fp0` constants or dedicated string/float register managers. `reg.r0`
+encodes an integer-register reference and is not a string/float slot alias.
+
 The scene-prop knockback flag overlaps the legacy use-time field. Imported
 flags retain the numeric bits and render as `spr_use_time(...)`; authors may
 use `sokf_weapon_knock_back_collision` explicitly where appropriate.

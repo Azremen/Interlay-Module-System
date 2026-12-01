@@ -87,11 +87,16 @@ class script_game_enable_cheat_menu(Script):
 ### Key Components
 - **`l` (Local)**: Local variables (`l.input`, `l.agent_id`).
 - **`g` (Global)**: Global variables (`g.cheat_mode`).
-- **`reg` (Register)**: Game registers (`reg.r0`, `reg.s1`).
+- **`reg` (Register)**: Integer registers (`reg.r0`, `reg.r1`).
 - **`ops`**: M&B operations (`assign`, `eq`, `display_message`).
 - **`logic`**: Control flow (`try_begin`, `else_try`, `this_or_next`).
 - **`n` (Negation)**: Negate operations (`n.eq(l.val, 1)`).
 - **`refs`**: Entity references (`item.sword_id`, `troop.player`).
+
+String-register and WSE2 float-register operands use plain numeric slot indices,
+for example `str_store_string(0, "Hello")` and `fadd(0, 1, 2)`. There are no
+`s0` or `fp0` constants or dedicated string/float register managers. `reg.r0`
+encodes an integer-register reference and is not a string/float slot alias.
 
 ---
 

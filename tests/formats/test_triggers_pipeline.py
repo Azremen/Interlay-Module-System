@@ -45,7 +45,7 @@ OPCODES = REPO / 'src/data/opcodes.json'
 
 class TriggerPipelineTests(unittest.TestCase):
     def test_wse2_trigger_names_and_constants_roundtrip(self):
-        from src.interlay.header_common import fp127, sort_m_str_ci_desc
+        from src.interlay.header_common import sort_m_str_ci_desc
         from src.interlay.header_flora_kinds import fkf_variant
         from src.interlay.header_items import itp_covers_hands
         from src.interlay.header_presentations import tf_scrollable_horizontal
@@ -54,7 +54,7 @@ class TriggerPipelineTests(unittest.TestCase):
             TRIGGER_NAMES, acd_module_report, aco_mode, ti_on_cheat_detected,
             ti_on_scene_prop_stepped_on, ti_on_scene_prop_intersect_with_agent,
         )
-        self.assertEqual((fp127, sort_m_str_ci_desc), (127, 3))
+        self.assertEqual(sort_m_str_ci_desc, 3)
         self.assertEqual(fkf_variant(127), 127 << 48)
         self.assertEqual((itp_covers_hands, tf_scrollable_horizontal, sokf_weapon_knock_back_collision),
                          (0x1000000000000000, 0x40000, 0x10000000))
