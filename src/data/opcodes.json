@@ -3925,6 +3925,16 @@
     "params": 2,
     "signature": "player_temp_ban, <player_no>, <ban_time>"
   },
+  "2906": {
+    "name": "player_get_party_id",
+    "params": 2,
+    "signature": "player_get_party_id, <destination>, <player_no>"
+  },
+  "2907": {
+    "name": "player_set_party_id",
+    "params": 2,
+    "signature": "player_set_party_id, <player_no>, <party_no>"
+  },
   "3": {
     "name": "try_end",
     "params": 0,
@@ -4122,6 +4132,16 @@
     "name": "is_party_skill",
     "params": 1,
     "signature": "is_party_skill, <skill_no>"
+  },
+  "3037": {
+    "name": "get_campaign_time",
+    "params": 1,
+    "signature": "get_campaign_time, <destination>"
+  },
+  "3038": {
+    "name": "set_campaign_time",
+    "params": 1,
+    "signature": "set_campaign_time, <value>"
   },
   "31": {
     "aliases": [
@@ -4529,6 +4549,11 @@
     "params": 2,
     "signature": "multiplayer_connect_to_server, <address>, <password>"
   },
+  "3416": {
+    "name": "multiplayer_is_campaign",
+    "params": 0,
+    "signature": "multiplayer_is_campaign"
+  },
   "350": {
     "name": "profile_get_banner_id",
     "params": 1,
@@ -4734,6 +4759,11 @@
     "params": 1,
     "signature": "set_horse_friendly_fire, <value>"
   },
+  "3625": {
+    "name": "scene_prop_remove",
+    "params": 1,
+    "signature": "scene_prop_remove, <prop_instance_no>"
+  },
   "37": {
     "name": "map_free",
     "params": 0,
@@ -4923,6 +4953,21 @@
     "name": "party_stack_upgrade",
     "params": 4,
     "signature": "party_stack_upgrade, <party_no>, <party_stack_no>, <amount>, <upgrade_path>"
+  },
+  "3907": {
+    "name": "party_get_banner_icon",
+    "params": 2,
+    "signature": "party_get_banner_icon, <destination>, <party_no>"
+  },
+  "3908": {
+    "name": "party_get_extra_icon",
+    "params": 2,
+    "signature": "party_get_extra_icon, <destination>, <party_no>"
+  },
+  "3909": {
+    "name": "party_get_player_id",
+    "params": 2,
+    "signature": "party_get_player_id, <destination>, <party_no>"
   },
   "391": {
     "name": "multiplayer_send_3_int_to_server",
@@ -6018,6 +6063,11 @@
     "name": "overlay_set_scroll_pos",
     "params": 2,
     "signature": "overlay_set_scroll_pos, <overlay_no>, <value_fixed_point>"
+  },
+  "4905": {
+    "name": "overlay_enable",
+    "params": 2,
+    "signature": "overlay_enable, <overlay_no>, <enable_or_disable>"
   },
   "491": {
     "name": "server_set_max_num_players",

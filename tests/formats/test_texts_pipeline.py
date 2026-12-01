@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import ast
+from itertools import product
 from pathlib import Path
 import tempfile
 import unittest
@@ -25,6 +26,39 @@ def compile_project(source, output):
 
 
 class TextPipelineTests(unittest.TestCase):
+    def test_imported_empty_quick_string_keys_roundtrip_with_references(self):
+        for repeated, merged in product((False, True), repeat=2):
+            with self.subTest(repeated=repeated, merged=merged), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                module = root / 'input'
+                module.mkdir()
+                count = 2 if repeated else 1
+                originals = {
+                    'strings.txt': 'stringsfile version 1\n0\n',
+                    'quick_strings.txt': f'{count}\n' + 'qstr_ |\n' * count,
+                    'scripts.txt': 'scriptsfile version 1\n1\nshow -1\n'
+                        + str(count) + ' '
+                        + ' '.join(f'1106 1 {(22 << 56) | i}' for i in range(count)) + '\n',
+                }
+                for name, content in originals.items():
+                    (module / name).write_text(content)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    ModuleDecompiler(str(module)).decompile(str(root / 'ir0'), merge_quick_strings=merged)
+                    transpile_module(root / 'ir0', root / 'src')
+                    ProjectCompiler().compile_directory(root / 'src', root / 'fresh')
+                    export_module(str(root / 'fresh'), str(root / 'output'))
+                for name, expected in originals.items():
+                    self.assertEqual((root / 'output' / name).read_text().split(), expected.split(), name)
+                entries = TextResourcesDocument.load(str(root / 'fresh/texts.json')).entries
+                self.assertEqual([(entry.id, entry.localization) for entry in entries],
+                                 [(i, '') for i in range(count)])
+
+    def test_empty_localization_requires_a_pinned_quick_string(self):
+        document = TextResourcesDocument()
+        for kind, identifier in (('string', 0), ('quick_string', None), ('quick_string', -1)):
+            with self.subTest(kind=kind, identifier=identifier), self.assertRaises(ValueError):
+                document.register_text(kind, '|', '', identifier)
+
     def test_alphabetical_files_preserve_text_ids_with_direct_imports(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
