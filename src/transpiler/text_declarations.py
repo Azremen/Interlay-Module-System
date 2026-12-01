@@ -28,7 +28,7 @@ def render_declarations(document, kind, filename, class_name, prefix):
             f'    localization={entry.localization!r},',
             f'    value={entry.value!r},', ')',
         ]))
-    for group_file, indices in group_alphabetically([e.localization for e in entries], filename):
+    for group_file, indices in group_alphabetically([e.localization or 'text' for e in entries], filename):
         module = Path(group_file).stem
         generated[group_file] = f'from interlay.text import {class_name}\n' + '\n'.join(declarations[i] for i in indices) + '\n'
         for i in indices:

@@ -50,6 +50,11 @@ reference to a repeated key is ambiguous and fails compilation. Decompilation
 keeps ambiguous operation references numeric. Unique keys still use named imports.
 Repeated keys without explicit numeric IDs remain invalid.
 
+Imported quick-string tables can contain a bare `qstr_` key. Preserve it as
+`localization=""` with an explicit numeric ID; an empty regular-string key or
+an unpinned empty quick-string key remains invalid. Repeated empty keys follow
+the same numeric-reference rules as other repeated keys.
+
 Module TXT I/O preserves legacy non-UTF-8 bytes using UTF-8 surrogate escaping.
 Those bytes appear as escaped literals in Python/JSON and are restored during
 TXT export. Valid UTF-8 text is unchanged; no legacy codec is guessed.

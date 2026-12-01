@@ -4322,6 +4322,14 @@ def player_temp_ban(*args) -> None:
     """player_temp_ban, player_no, ban_time"""
     record_op('player_temp_ban', *args)
 
+def player_get_party_id(*args) -> None:
+    """player_get_party_id, destination, player_no"""
+    record_op('player_get_party_id', *args)
+
+def player_set_party_id(*args) -> None:
+    """player_set_party_id, player_no, party_no"""
+    record_op('player_set_party_id', *args)
+
 def register_get(*args) -> None:
     """register_get, destination, index"""
     record_op('register_get', *args)
@@ -4469,6 +4477,14 @@ def store_application_time(*args) -> None:
 def is_party_skill(*args) -> None:
     """is_party_skill, skill_no"""
     record_op('is_party_skill', *args)
+
+def get_campaign_time(*args) -> None:
+    """get_campaign_time, destination"""
+    record_op('get_campaign_time', *args)
+
+def set_campaign_time(*args) -> None:
+    """set_campaign_time, value"""
+    record_op('set_campaign_time', *args)
 
 def game_key_get_key(*args) -> None:
     """game_key_get_key, destination, game_key_no, [alternarive], [modifier]"""
@@ -4778,6 +4794,10 @@ def multiplayer_connect_to_server(*args) -> None:
     """multiplayer_connect_to_server, address, password"""
     record_op('multiplayer_connect_to_server', *args)
 
+def multiplayer_is_campaign(*args) -> None:
+    """multiplayer_is_campaign"""
+    record_op('multiplayer_is_campaign', *args)
+
 def server_set_password_admin(*args) -> None:
     """server_set_password_admin, password"""
     record_op('server_set_password_admin', *args)
@@ -4930,6 +4950,10 @@ def set_horse_friendly_fire(*args) -> None:
     """set_horse_friendly_fire, value"""
     record_op('set_horse_friendly_fire', *args)
 
+def scene_prop_remove(*args) -> None:
+    """scene_prop_remove, prop_instance_no"""
+    record_op('scene_prop_remove', *args)
+
 def troop_get_skill_points(*args) -> None:
     """troop_get_skill_points, destination, troop_no"""
     record_op('troop_get_skill_points', *args)
@@ -5045,6 +5069,18 @@ def party_switch_stacks(*args) -> None:
 def party_stack_upgrade(*args) -> None:
     """party_stack_upgrade, party_no, party_stack_no, amount, upgrade_path"""
     record_op('party_stack_upgrade', *args)
+
+def party_get_banner_icon(*args) -> None:
+    """party_get_banner_icon, destination, party_no"""
+    record_op('party_get_banner_icon', *args)
+
+def party_get_extra_icon(*args) -> None:
+    """party_get_extra_icon, destination, party_no"""
+    record_op('party_get_extra_icon', *args)
+
+def party_get_player_id(*args) -> None:
+    """party_get_player_id, destination, party_no"""
+    record_op('party_get_player_id', *args)
 
 def position_get_vector_to_position(*args) -> None:
     """position_get_vector_to_position, destination_fixed_point, dest_position_register, position_register_1, position_register_2"""
@@ -5565,6 +5601,10 @@ def overlay_get_scroll_pos(*args) -> None:
 def overlay_set_scroll_pos(*args) -> None:
     """overlay_set_scroll_pos, overlay_no, value_fixed_point"""
     record_op('overlay_set_scroll_pos', *args)
+
+def overlay_enable(*args) -> None:
+    """overlay_enable, overlay_no, enable_or_disable"""
+    record_op('overlay_enable', *args)
 
 def array_create(*args) -> None:
     """array_create, destination, type_id, Dim 0, [Dim 1], [Dim 2], [Dim 3], [Dim 4], [Dim 5], [Dim 6], [Dim 7], [Dim 8], [Dim 9], [Dim 10], [Dim 11], [Dim 12], [Dim 13]"""

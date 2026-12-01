@@ -201,8 +201,10 @@ class TextResourcesDocument:
             full = full or "text"
             length = min(len(full), 20)
             localization = full[:length]
-        elif not isinstance(localization, str) or not localization or re.search(r"\s", localization):
-            raise ValueError("Localization must be a nonempty key without whitespace")
+        elif (not isinstance(localization, str)
+              or (not localization and (kind != "quick_string" or id is None))
+              or re.search(r"\s", localization)):
+            raise ValueError("Localization must be a key without whitespace; only pinned quick strings may use an empty key")
         suffix = 1
         while True:
             matches = [entry for entry in self.entries if entry.key == prefix + localization]
@@ -250,7 +252,9 @@ class TextResourcesDocument:
                 raise ValueError("Register text before allocating numeric IDs")
             if not isinstance(entry.value, str):
                 raise ValueError("Text values must be strings")
-            if not isinstance(entry.localization, str) or not entry.localization or re.search(r"\s", entry.localization):
+            if (not isinstance(entry.localization, str)
+                or (not entry.localization and (entry.kind != "quick_string" or entry.id is None or entry.id == -1))
+                or re.search(r"\s", entry.localization)):
                 raise ValueError(f"Invalid localization key: {entry.localization!r}")
             keys.setdefault(entry.key, []).append(entry)
         for key, entries in keys.items():

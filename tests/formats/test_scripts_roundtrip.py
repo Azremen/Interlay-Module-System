@@ -21,6 +21,35 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 class ScriptsRoundTripTests(unittest.TestCase):
+    def test_wse2_operations_survive_source_roundtrip(self):
+        operations = [
+            (2906, (1, 2)), (2907, (1, 2)), (3037, (1,)), (3038, (1,)),
+            (3416, ()), (3625, (1,)), (3907, (1, 2)), (3908, (1, 2)),
+            (3909, (1, 2)), (4905, (1, 2)),
+        ]
+        encoded = ' '.join(str(value) for opcode, params in operations
+                           for value in (opcode, len(params), *params))
+        original = f'scriptsfile version 1\n1\nmain -1\n{len(operations)} {encoded}\n'
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'strings.txt').write_text('stringsfile version 1\n0\n')
+            (root / 'quick_strings.txt').write_text('0\n')
+            document = ScriptsDecompiler(ModuleLookup(str(root))).parse(original)
+            document.save(str(root / 'scripts.json'))
+            with contextlib.redirect_stdout(io.StringIO()):
+                transpile_module(root, root / 'src')
+            generated = (root / 'src/scripts/main.py').read_text()
+            self.assertIn('multiplayer_is_campaign', generated)
+            self.assertNotIn('op_3416', generated)
+            result = subprocess.run(
+                [sys.executable, '-m', 'src.compiler.scripts_py',
+                 str(root / 'src/scripts'), str(root / 'compiled.json')],
+                cwd=REPO, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(ScriptsCompiler().compile(ScriptsFile.load(str(root / 'compiled.json'))).split(),
+                             original.split())
+
     def test_python_roundtrip_preserves_order_tags_and_loop_else(self):
         # Nonalphabetical IDs, a tagged call, a bare call, an indirect call,
         # nested loop/try branches, and an operation after the loop.
