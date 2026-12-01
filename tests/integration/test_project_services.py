@@ -1,6 +1,7 @@
 """Project inventory, GUI routing, publication, and standalone runtime integration."""
 
 import contextlib
+from importlib.machinery import ModuleSpec
 import io
 import json
 from pathlib import Path
@@ -8,6 +9,7 @@ import runpy
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from unittest.mock import Mock, patch
 
@@ -15,7 +17,10 @@ from src.catalog import IR_FILES, PROJECT_FILES
 from src.compiler.source import compile_project
 from src.compiler.module import export_module
 from src.ir0 import ScriptsDocument
+from src.gui.runner import Runner
 from src.project.io import publish_documents
+from src.project.loading import source_modules
+from src.project.symbols import SymbolResolver
 from src.project.paths import (
     copy_interlay_runtime, copy_ir_documents, copy_module_inputs,
     create_project_structure, validate_project,
@@ -26,6 +31,43 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 class ProjectServicesTests(unittest.TestCase):
+    def test_record_map_rejects_non_referenceable_format(self):
+        resolver = SymbolResolver()
+        with self.assertRaisesRegex(ValueError, 'dialogues.*no reference type'):
+            resolver._load_record_map(None, 'dialogues')
+        self.assertNotIn(None, resolver.reference_maps())
+
+    def test_source_loader_reports_missing_spec_or_loader_and_restores_state(self):
+        for kind in ('variables', 'scripts'):
+            for missing in ('spec', 'loader'):
+                with self.subTest(kind=kind, missing=missing), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    source_file = root / 'variables.py' if kind == 'variables' else root / 'scripts' / '__init__.py'
+                    source_file.parent.mkdir(parents=True, exist_ok=True)
+                    source_file.write_text('')
+                    previous_path = sys.path[:]
+                    previous_module = types.ModuleType(kind)
+                    spec = None if missing == 'spec' else ModuleSpec(kind, loader=None)
+                    with patch.dict(sys.modules, {kind: previous_module}):
+                        with patch('src.project.loading.importlib.util.spec_from_file_location', return_value=spec):
+                            with self.assertRaisesRegex(ImportError, kind):
+                                with source_modules(root):
+                                    self.fail('Invalid module spec must not be loaded')
+                        self.assertIs(sys.modules[kind], previous_module)
+                        self.assertEqual(sys.path, previous_path)
+
+    def test_runner_reports_missing_output_pipe(self):
+        log, callback = Mock(), Mock()
+        runner = Runner(log)
+        runner.running = True
+        process = Mock(stdout=None)
+        with patch('src.gui.runner.subprocess.Popen', return_value=process):
+            runner._run_command(['command'], str(REPO), callback)
+        log.assert_called_with('Error: Subprocess output pipe is unavailable', 'error')
+        callback.assert_called_once_with(False)
+        self.assertFalse(runner.running)
+        self.assertIsNone(runner.process)
+
     def test_established_commands_accept_custom_script_folder_and_ir_filename(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -153,7 +195,10 @@ class ProjectServicesTests(unittest.TestCase):
             callback = app.runner.run.call_args.args[2]
             callback(False)
             self.assertEqual(app.runner.run.call_count, 1)
+            app.project_path = None
             callback(True)
             self.assertEqual(app.runner.run.call_count, 2)
-            self.assertEqual(app.runner.run.call_args.args[0][2], 'src.compiler.module')
+            build_args = app.runner.run.call_args.args[0]
+            self.assertEqual(build_args[2], 'src.compiler.module')
+            self.assertEqual([Path(p) for p in build_args[3:]], [root / 'ir0', root / 'output'])
 

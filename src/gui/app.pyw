@@ -2,10 +2,7 @@
 Interlay Module System GUI - Main Application
 A project-centric editor for Mount & Blade modding.
 """
-import os
 import sys
-import shutil
-import json
 from datetime import datetime
 from pathlib import Path
 import tkinter as tk
@@ -396,8 +393,8 @@ class InterlayApp:
         
         args = [
             sys.executable, '-m', 'src.compiler.module',
-            str(Path(self.project_path) / 'ir0'),
-            str(Path(self.project_path) / 'output'),
+            str(ir0_path),
+            str(output_txt),
         ]
         
         def on_complete(success):
@@ -437,8 +434,8 @@ class InterlayApp:
             # Then build
             build_args = [
                 sys.executable, '-m', 'src.compiler.module',
-                str(Path(self.project_path) / 'ir0'),
-                str(Path(self.project_path) / 'output'),
+                str(ir0_path),
+                str(output_txt),
             ]
             
             def on_build_complete(success):

@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from src.compiler.scripts import ScriptsCompiler
 from src.compiler.operations import OperationEncoder
@@ -15,17 +16,30 @@ from src.decompiler.scripts import ScriptsDecompiler
 from src.decompiler.symbols import ModuleLookup
 from src.ir0 import Param, ScriptsFile
 from src.transpiler.module import transpile_module
+from src.transpiler import operations as transpiler_operations
 
 
 REPO = Path(__file__).resolve().parents[2]
 
 
 class ScriptsRoundTripTests(unittest.TestCase):
+    def test_opcode_database_rejects_non_object_without_caching(self):
+        for invalid in (None, []):
+            with self.subTest(invalid=invalid), patch.object(transpiler_operations, '_OPCODES', None):
+                with patch.object(transpiler_operations.json, 'load', return_value=invalid):
+                    with self.assertRaisesRegex(ValueError, 'Opcode database must be a JSON object'):
+                        transpiler_operations.get_opcodes()
+                self.assertIsNone(transpiler_operations._OPCODES)
+
     def test_wse2_operations_survive_source_roundtrip(self):
         operations = [
             (2906, (1, 2)), (2907, (1, 2)), (3037, (1,)), (3038, (1,)),
             (3416, ()), (3625, (1,)), (3907, (1, 2)), (3908, (1, 2)),
             (3909, (1, 2)), (4905, (1, 2)),
+            (2905, (1, 2)), (2908, (1, 2, 3)), (2909, (1, 2)),
+            (3040, ()), (3344, (1, 0)), (3519, (1, 2)),
+            (3911, (1, 2)), (4517, (1, 2)), (4518, (1, 2, 3)),
+            (4906, (1, 2, 3)), (5114, (1,)), (5202, (1,)),
         ]
         encoded = ' '.join(str(value) for opcode, params in operations
                            for value in (opcode, len(params), *params))
@@ -40,6 +54,8 @@ class ScriptsRoundTripTests(unittest.TestCase):
                 transpile_module(root, root / 'src')
             generated = (root / 'src/scripts/main.py').read_text()
             self.assertIn('multiplayer_is_campaign', generated)
+            self.assertIn('scene_set_region_variant', generated)
+            self.assertIn('player_get_anticheat_stat', generated)
             self.assertNotIn('op_3416', generated)
             result = subprocess.run(
                 [sys.executable, '-m', 'src.compiler.scripts_py',

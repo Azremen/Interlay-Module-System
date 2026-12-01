@@ -59,7 +59,7 @@ def try_for_parties(*args) -> None:
     record_op('try_for_parties', *args)
 
 def try_for_agents(*args) -> None:
-    """try_for_agents, destination, [position_no], [radius_fixed_point]"""
+    """try_for_agents, cur_agent_no, [position_no], [radius_fixed_point], [use_mission_grid]"""
     record_op('try_for_agents', *args)
 
 def try_for_prop_instances(*args) -> None:
@@ -155,23 +155,23 @@ def set_camera_in_first_person(*args) -> None:
     record_op('set_camera_in_first_person', *args)
 
 def game_key_get_mapped_key_name(*args) -> None:
-    """game_key_get_mapped_key_name, string_register, game_key, [alternative]"""
+    """game_key_get_mapped_key_name, string_register, game_key_no, [alternative]"""
     record_op('game_key_get_mapped_key_name', *args)
 
 def key_is_down(*args) -> None:
-    """key_is_down, key_code, [bypass_console_check]"""
+    """key_is_down, key, [bypass_console_check]"""
     record_op('key_is_down', *args)
 
 def key_clicked(*args) -> None:
-    """key_clicked, key_code, [bypass_console_check]"""
+    """key_clicked, key, [bypass_console_check]"""
     record_op('key_clicked', *args)
 
 def game_key_is_down(*args) -> None:
-    """game_key_is_down, game_key_code, [bypass_console_check]"""
+    """game_key_is_down, game_key_no, [bypass_console_check]"""
     record_op('game_key_is_down', *args)
 
 def game_key_clicked(*args) -> None:
-    """game_key_clicked, game_key_code, [bypass_console_check]"""
+    """game_key_clicked, game_key_no, [bypass_console_check]"""
     record_op('game_key_clicked', *args)
 
 def mouse_get_position(*args) -> None:
@@ -299,19 +299,19 @@ def is_edit_mode_enabled(*args) -> None:
     record_op('is_edit_mode_enabled', *args)
 
 def options_get_damage_to_player(*args) -> None:
-    """options_get_damage_to_player, destination"""
+    """options_get_damage_to_player, destination, [percentage]"""
     record_op('options_get_damage_to_player', *args)
 
 def options_set_damage_to_player(*args) -> None:
-    """options_set_damage_to_player, value"""
+    """options_set_damage_to_player, value, [percentage]"""
     record_op('options_set_damage_to_player', *args)
 
 def options_get_damage_to_friends(*args) -> None:
-    """options_get_damage_to_friends, destination"""
+    """options_get_damage_to_friends, destination, [percentage]"""
     record_op('options_get_damage_to_friends', *args)
 
 def options_set_damage_to_friends(*args) -> None:
-    """options_set_damage_to_friends, value"""
+    """options_set_damage_to_friends, value, [percentage]"""
     record_op('options_set_damage_to_friends', *args)
 
 def options_get_combat_ai(*args) -> None:
@@ -1159,7 +1159,7 @@ def start_background_presentation(*args) -> None:
     record_op('start_background_presentation', *args)
 
 def presentation_set_duration(*args) -> None:
-    """presentation_set_duration, duration-in-1/100-seconds"""
+    """presentation_set_duration, duration-in-1/100-seconds, [presentation_id]"""
     record_op('presentation_set_duration', *args)
 
 def is_presentation_active(*args) -> None:
@@ -1403,11 +1403,11 @@ def set_party_battle_mode(*args) -> None:
     record_op('set_party_battle_mode', *args)
 
 def set_camera_follow_party(*args) -> None:
-    """set_camera_follow_party, party_id"""
+    """set_camera_follow_party, party_no, [instant]"""
     record_op('set_camera_follow_party', *args)
 
 def start_map_conversation(*args) -> None:
-    """start_map_conversation,troop_id"""
+    """start_map_conversation, troop_id, [troop_dna], [set_dialog_state], [dialog_state], [from_presentation]"""
     record_op('start_map_conversation', *args)
 
 def rest_for_hours(*args) -> None:
@@ -1719,7 +1719,7 @@ def setup_quest_giver(*args) -> None:
     record_op('setup_quest_giver', *args)
 
 def start_encounter(*args) -> None:
-    """start_encounter, party_id"""
+    """start_encounter, encountered_party_no, [party_no]"""
     record_op('start_encounter', *args)
 
 def leave_encounter(*args) -> None:
@@ -2215,7 +2215,7 @@ def party_clear_particle_systems(*args) -> None:
     record_op('party_clear_particle_systems', *args)
 
 def party_get_battle_opponent(*args) -> None:
-    """party_get_battle_opponent, destination, party_id"""
+    """party_get_battle_opponent, destination, party_no"""
     record_op('party_get_battle_opponent', *args)
 
 def party_get_icon(*args) -> None:
@@ -2467,7 +2467,7 @@ def agent_set_wielded_item(*args) -> None:
     record_op('agent_set_wielded_item', *args)
 
 def agent_set_scripted_destination_no_attack(*args) -> None:
-    """agent_set_scripted_destination_no_attack, agent_id, position, auto_set_z_to_ground_level"""
+    """agent_set_scripted_destination_no_attack, agent_no, position_register_no, [auto_set_z_to_ground_level], [no_rethink]"""
     record_op('agent_set_scripted_destination_no_attack', *args)
 
 def agent_fade_out(*args) -> None:
@@ -2499,19 +2499,19 @@ def remove_agent(*args) -> None:
     record_op('remove_agent', *args)
 
 def agent_get_attached_scene_prop(*args) -> None:
-    """agent_get_attached_scene_prop, destination, agent_id, [no]"""
+    """agent_get_attached_scene_prop, destination, agent_no, [attached_prop_index]"""
     record_op('agent_get_attached_scene_prop', *args)
 
 def agent_set_attached_scene_prop(*args) -> None:
-    """agent_set_attached_scene_prop, agent_id, scene_prop_id, [no], [bone_no], [use_bone_rotation]"""
+    """agent_set_attached_scene_prop, agent_no, prop_instance_no, [attached_prop_index], [bone_no], [use_bone_rotation]"""
     record_op('agent_set_attached_scene_prop', *args)
 
 def agent_set_attached_scene_prop_x(*args) -> None:
-    """agent_set_attached_scene_prop_x, agent_id, value, [no]"""
+    """agent_set_attached_scene_prop_x, agent_no, value, [attached_prop_index]"""
     record_op('agent_set_attached_scene_prop_x', *args)
 
 def agent_set_attached_scene_prop_z(*args) -> None:
-    """agent_set_attached_scene_prop_z, agent_id, value, [no]"""
+    """agent_set_attached_scene_prop_z, agent_no, value, [attached_prop_index]"""
     record_op('agent_set_attached_scene_prop_z', *args)
 
 def agent_get_time_elapsed_since_removed(*args) -> None:
@@ -2595,7 +2595,7 @@ def agent_equip_item(*args) -> None:
     record_op('agent_equip_item', *args)
 
 def entry_point_get_position(*args) -> None:
-    """entry_point_get_position, position, entry_no"""
+    """entry_point_get_position, position_register, entry_no, [shifted]"""
     record_op('entry_point_get_position', *args)
 
 def entry_point_set_position(*args) -> None:
@@ -2711,7 +2711,7 @@ def agent_stop_sound(*args) -> None:
     record_op('agent_stop_sound', *args)
 
 def agent_set_attached_scene_prop_y(*args) -> None:
-    """agent_set_attached_scene_prop_y, agent_id, value, [no]"""
+    """agent_set_attached_scene_prop_y, agent_no, value, [attached_prop_index]"""
     record_op('agent_set_attached_scene_prop_y', *args)
 
 def scene_prop_get_num_instances(*args) -> None:
@@ -2899,7 +2899,7 @@ def prop_instance_receive_damage(*args) -> None:
     record_op('prop_instance_receive_damage', *args)
 
 def prop_instance_intersects_with_prop_instance(*args) -> None:
-    """prop_instance_intersects_with_prop_instance, checked_scene_prop_id, scene_prop_id"""
+    """prop_instance_intersects_with_prop_instance, checked_scene_prop_no, prop_instance_no, [check_polygon_to_polygon]"""
     record_op('prop_instance_intersects_with_prop_instance', *args)
 
 def prop_instance_play_sound(*args) -> None:
@@ -3891,7 +3891,7 @@ def str_store_class_name(*args) -> None:
     record_op('str_store_class_name', *args)
 
 def str_store_player_username(*args) -> None:
-    """str_store_player_username, string_register, player_id"""
+    """str_store_player_username, string_register, player_no, [force_real]"""
     record_op('str_store_player_username', *args)
 
 def str_store_server_password(*args) -> None:
@@ -4322,6 +4322,10 @@ def player_temp_ban(*args) -> None:
     """player_temp_ban, player_no, ban_time"""
     record_op('player_temp_ban', *args)
 
+def player_get_wse2_version(*args) -> None:
+    """player_get_wse2_version, destination, player_no"""
+    record_op('player_get_wse2_version', *args)
+
 def player_get_party_id(*args) -> None:
     """player_get_party_id, destination, player_no"""
     record_op('player_get_party_id', *args)
@@ -4329,6 +4333,14 @@ def player_get_party_id(*args) -> None:
 def player_set_party_id(*args) -> None:
     """player_set_party_id, player_no, party_no"""
     record_op('player_set_party_id', *args)
+
+def player_get_anticheat_stat(*args) -> None:
+    """player_get_anticheat_stat, destination, player_no, stat_no"""
+    record_op('player_get_anticheat_stat', *args)
+
+def player_anticheat_report(*args) -> None:
+    """player_anticheat_report, player_no, value"""
+    record_op('player_anticheat_report', *args)
 
 def register_get(*args) -> None:
     """register_get, destination, index"""
@@ -4486,8 +4498,36 @@ def set_campaign_time(*args) -> None:
     """set_campaign_time, value"""
     record_op('set_campaign_time', *args)
 
+def get_mouse_map_coordinates(*args) -> None:
+    """get_mouse_map_coordinates, position_register"""
+    record_op('get_mouse_map_coordinates', *args)
+
+def profiler_start(*args) -> None:
+    """profiler_start"""
+    record_op('profiler_start', *args)
+
+def profiler_stop(*args) -> None:
+    """profiler_stop"""
+    record_op('profiler_stop', *args)
+
+def profiler_is_recording(*args) -> None:
+    """profiler_is_recording"""
+    record_op('profiler_is_recording', *args)
+
+def profiler_mark(*args) -> None:
+    """profiler_mark, string_1"""
+    record_op('profiler_mark', *args)
+
+def conversation_screen_auto_update_choice(*args) -> None:
+    """conversation_screen_auto_update_choice"""
+    record_op('conversation_screen_auto_update_choice', *args)
+
+def show_hud(*args) -> None:
+    """show_hud, value"""
+    record_op('show_hud', *args)
+
 def game_key_get_key(*args) -> None:
-    """game_key_get_key, destination, game_key_no, [alternarive], [modifier]"""
+    """game_key_get_key, destination, game_key_no, [alternative], [modifier]"""
     record_op('game_key_get_key', *args)
 
 def key_released(*args) -> None:
@@ -4730,6 +4770,110 @@ def agent_get_current_ai_mesh_face_group(*args) -> None:
     """agent_get_current_ai_mesh_face_group, destination, agent_no"""
     record_op('agent_get_current_ai_mesh_face_group', *args)
 
+def agent_set_time_speed_multiplier(*args) -> None:
+    """agent_set_time_speed_multiplier, agent_no, value_fixed_point"""
+    record_op('agent_set_time_speed_multiplier', *args)
+
+def agent_get_time_speed_multiplier(*args) -> None:
+    """agent_get_time_speed_multiplier, destination_fixed_point, agent_no"""
+    record_op('agent_get_time_speed_multiplier', *args)
+
+def agent_kick(*args) -> None:
+    """agent_kick, agent_no"""
+    record_op('agent_kick', *args)
+
+def agent_set_dropped_items_prune_time(*args) -> None:
+    """agent_set_dropped_items_prune_time, agent_no, value"""
+    record_op('agent_set_dropped_items_prune_time', *args)
+
+def agent_set_missile_items_prune_time(*args) -> None:
+    """agent_set_missile_items_prune_time, agent_no, value"""
+    record_op('agent_set_missile_items_prune_time', *args)
+
+def agent_set_action_speed_modifier(*args) -> None:
+    """agent_set_action_speed_modifier, agent_no, value"""
+    record_op('agent_set_action_speed_modifier', *args)
+
+def agent_get_action_speed_modifier(*args) -> None:
+    """agent_get_action_speed_modifier, destination, agent_no"""
+    record_op('agent_get_action_speed_modifier', *args)
+
+def agent_set_left_hand_weapon_collision(*args) -> None:
+    """agent_set_left_hand_weapon_collision, agent_no, value"""
+    record_op('agent_set_left_hand_weapon_collision', *args)
+
+def agent_ai_set_can_weapon_switch(*args) -> None:
+    """agent_ai_set_can_weapon_switch, agent_no, value"""
+    record_op('agent_ai_set_can_weapon_switch', *args)
+
+def agent_ai_set_can_fight(*args) -> None:
+    """agent_ai_set_can_fight, agent_no, value"""
+    record_op('agent_ai_set_can_fight', *args)
+
+def agent_fade_out_advanced(*args) -> None:
+    """agent_fade_out_advanced, agent_no, value_fixed_point"""
+    record_op('agent_fade_out_advanced', *args)
+
+def agent_fade_in_advanced(*args) -> None:
+    """agent_fade_in_advanced, agent_no, value_fixed_point"""
+    record_op('agent_fade_in_advanced', *args)
+
+def agent_set_voice_sound(*args) -> None:
+    """agent_set_voice_sound, agent_no, type, sound_no"""
+    record_op('agent_set_voice_sound', *args)
+
+def agent_set_enable_tilt(*args) -> None:
+    """agent_set_enable_tilt, agent_no, value"""
+    record_op('agent_set_enable_tilt', *args)
+
+def agent_set_rider_rotation_angles(*args) -> None:
+    """agent_set_rider_rotation_angles, agent_no, rotation_type, right_side_angle_fixed_point, left_side_angle_fixed_point"""
+    record_op('agent_set_rider_rotation_angles', *args)
+
+def agent_get_rider_rotation_angles(*args) -> None:
+    """agent_get_rider_rotation_angles, destination_fixed_point, agent_no, rotation_type, side"""
+    record_op('agent_get_rider_rotation_angles', *args)
+
+def agent_set_default_rider_rotation_angles(*args) -> None:
+    """agent_set_default_rider_rotation_angles, agent_no"""
+    record_op('agent_set_default_rider_rotation_angles', *args)
+
+def agent_ai_set_can_aim(*args) -> None:
+    """agent_ai_set_can_aim, agent_no, value"""
+    record_op('agent_ai_set_can_aim', *args)
+
+def agent_set_can_multihit(*args) -> None:
+    """agent_set_can_multihit, agent_no, value, [max_targets]"""
+    record_op('agent_set_can_multihit', *args)
+
+def agent_has_multihit(*args) -> None:
+    """agent_has_multihit, agent_no"""
+    record_op('agent_has_multihit', *args)
+
+def agent_set_crush_through(*args) -> None:
+    """agent_set_crush_through, agent_no, value"""
+    record_op('agent_set_crush_through', *args)
+
+def agent_get_crush_through(*args) -> None:
+    """agent_get_crush_through, destination, agent_no"""
+    record_op('agent_get_crush_through', *args)
+
+def agent_set_trigger_disabled(*args) -> None:
+    """agent_set_trigger_disabled, agent_no, trigger_id, value"""
+    record_op('agent_set_trigger_disabled', *args)
+
+def agent_is_trigger_disabled(*args) -> None:
+    """agent_is_trigger_disabled, agent_no, trigger_id"""
+    record_op('agent_is_trigger_disabled', *args)
+
+def agent_set_can_piercing(*args) -> None:
+    """agent_set_can_piercing, agent_no, value, [max_targets]"""
+    record_op('agent_set_can_piercing', *args)
+
+def agent_has_piercing(*args) -> None:
+    """agent_has_piercing, agent_no"""
+    record_op('agent_has_piercing', *args)
+
 def multiplayer_send_chat_message_to_player(*args) -> None:
     """multiplayer_send_chat_message_to_player, player_no, sender_player_no, text, [type]"""
     record_op('multiplayer_send_chat_message_to_player', *args)
@@ -4791,7 +4935,7 @@ def multiplayer_cur_profile_get_skin(*args) -> None:
     record_op('multiplayer_cur_profile_get_skin', *args)
 
 def multiplayer_connect_to_server(*args) -> None:
-    """multiplayer_connect_to_server, address, password"""
+    """multiplayer_connect_to_server, address, password, [campaign]"""
     record_op('multiplayer_connect_to_server', *args)
 
 def multiplayer_is_campaign(*args) -> None:
@@ -4870,6 +5014,18 @@ def clear_anonymous_players(*args) -> None:
     """clear_anonymous_players"""
     record_op('clear_anonymous_players', *args)
 
+def server_set_ghost_mode_advanced(*args) -> None:
+    """server_set_ghost_mode_advanced, value, can't_be_free, team, lock_to_view, only_players"""
+    record_op('server_set_ghost_mode_advanced', *args)
+
+def server_set_anticheat_option(*args) -> None:
+    """server_set_anticheat_option, option_no, value"""
+    record_op('server_set_anticheat_option', *args)
+
+def server_get_anticheat_option(*args) -> None:
+    """server_get_anticheat_option, destination, option_no"""
+    record_op('server_get_anticheat_option', *args)
+
 def store_cur_mission_template_no(*args) -> None:
     """store_cur_mission_template_no, destination"""
     record_op('store_cur_mission_template_no', *args)
@@ -4931,7 +5087,7 @@ def set_prop_collision_threshold(*args) -> None:
     record_op('set_prop_collision_threshold', *args)
 
 def get_camera_position(*args) -> None:
-    """get_camera_position, position_register_no"""
+    """get_camera_position, position_register"""
     record_op('get_camera_position', *args)
 
 def prop_instance_remove_particle_system(*args) -> None:
@@ -4943,12 +5099,32 @@ def prop_instance_remove_light(*args) -> None:
     record_op('prop_instance_remove_light', *args)
 
 def prop_instance_get_sound_progress(*args) -> None:
-    """prop_instance_get_sound_progress, destination, scene_prop_id"""
+    """prop_instance_get_sound_progress, destination, prop_instance_no"""
     record_op('prop_instance_get_sound_progress', *args)
 
 def set_horse_friendly_fire(*args) -> None:
     """set_horse_friendly_fire, value"""
     record_op('set_horse_friendly_fire', *args)
+
+def cast_ray_agents(*args) -> None:
+    """cast_ray_agents, destination, hit_position_register, ray_position_register, [ray_length_fixed_point]"""
+    record_op('cast_ray_agents', *args)
+
+def ai_mesh_face_group_translate(*args) -> None:
+    """ai_mesh_face_group_translate, group_no, position_register"""
+    record_op('ai_mesh_face_group_translate', *args)
+
+def set_show_crosshair(*args) -> None:
+    """set_show_crosshair, value"""
+    record_op('set_show_crosshair', *args)
+
+def shift_entry_point(*args) -> None:
+    """shift_entry_point, entry_no"""
+    record_op('shift_entry_point', *args)
+
+def missile_remove(*args) -> None:
+    """missile_remove, missile_no"""
+    record_op('missile_remove', *args)
 
 def scene_prop_remove(*args) -> None:
     """scene_prop_remove, prop_instance_no"""
@@ -5046,6 +5222,10 @@ def cur_item_add_mesh_with_material(*args) -> None:
     """cur_item_add_mesh_with_material, mesh_name_string_no, material_name_string_no, [lod_begin], [lod_end], [color]"""
     record_op('cur_item_add_mesh_with_material', *args)
 
+def item_set_horse_skeleton_model(*args) -> None:
+    """item_set_horse_skeleton_model, item_kind_no, skeleton_model_name"""
+    record_op('item_set_horse_skeleton_model', *args)
+
 def party_stack_get_experience(*args) -> None:
     """party_stack_get_experience, destination, party_no, party_stack_no"""
     record_op('party_stack_get_experience', *args)
@@ -5070,6 +5250,10 @@ def party_stack_upgrade(*args) -> None:
     """party_stack_upgrade, party_no, party_stack_no, amount, upgrade_path"""
     record_op('party_stack_upgrade', *args)
 
+def party_stack_set_num_upgradeable(*args) -> None:
+    """party_stack_set_num_upgradeable, party_no, party_stack_no, value"""
+    record_op('party_stack_set_num_upgradeable', *args)
+
 def party_get_banner_icon(*args) -> None:
     """party_get_banner_icon, destination, party_no"""
     record_op('party_get_banner_icon', *args)
@@ -5081,6 +5265,14 @@ def party_get_extra_icon(*args) -> None:
 def party_get_player_id(*args) -> None:
     """party_get_player_id, destination, party_no"""
     record_op('party_get_player_id', *args)
+
+def party_is_non_player(*args) -> None:
+    """party_is_non_player, party_no"""
+    record_op('party_is_non_player', *args)
+
+def party_get_current_terrain_variant(*args) -> None:
+    """party_get_current_terrain_variant, destination, party_no"""
+    record_op('party_get_current_terrain_variant', *args)
 
 def position_get_vector_to_position(*args) -> None:
     """position_get_vector_to_position, destination_fixed_point, dest_position_register, position_register_1, position_register_2"""
@@ -5286,6 +5478,10 @@ def str_store_skill_desc(*args) -> None:
     """str_store_skill_desc, string_register, skill_no"""
     record_op('str_store_skill_desc', *args)
 
+def str_store_savegame_md5(*args) -> None:
+    """str_store_savegame_md5, string_register, save_slot_no"""
+    record_op('str_store_savegame_md5', *args)
+
 def options_get_verbose_casualties(*args) -> None:
     """options_get_verbose_casualties, destination"""
     record_op('options_get_verbose_casualties', *args)
@@ -5339,23 +5535,23 @@ def fcpy(*args) -> None:
     record_op('fcpy', *args)
 
 def feq(*args) -> None:
-    """feq, destination_fp_register, fp_register_1, fp_register_2"""
+    """feq, fp_register_1, fp_register_2"""
     record_op('feq', *args)
 
 def fgt(*args) -> None:
-    """fgt, destination_fp_register, fp_register_1, fp_register_2"""
+    """fgt, fp_register_1, fp_register_2"""
     record_op('fgt', *args)
 
 def flt(*args) -> None:
-    """flt, destination_fp_register, fp_register_1, fp_register_2"""
+    """flt, fp_register_1, fp_register_2"""
     record_op('flt', *args)
 
 def fge(*args) -> None:
-    """fge, destination_fp_register, fp_register_1, fp_register_2"""
+    """fge, fp_register_1, fp_register_2"""
     record_op('fge', *args)
 
 def fle(*args) -> None:
-    """fle, destination_fp_register, fp_register_1, fp_register_2"""
+    """fle, fp_register_1, fp_register_2"""
     record_op('fle', *args)
 
 def fsub(*args) -> None:
@@ -5534,6 +5730,30 @@ def scene_set_region_detail(*args) -> None:
     """scene_set_region_detail, scene_no, value"""
     record_op('scene_set_region_detail', *args)
 
+def scene_set_region_variant(*args) -> None:
+    """scene_set_region_variant, scene_no, value"""
+    record_op('scene_set_region_variant', *args)
+
+def scene_set_height_fog(*args) -> None:
+    """scene_set_height_fog, base_height_fixed_point, falloff_fixed_point, strength_fixed_point"""
+    record_op('scene_set_height_fog', *args)
+
+def scene_set_water_waves(*args) -> None:
+    """scene_set_water_waves, height_fixed_point, length_fixed_point, speed_fixed_point"""
+    record_op('scene_set_water_waves', *args)
+
+def scene_set_flora_wind(*args) -> None:
+    """scene_set_flora_wind, strength_fixed_point, gust_size_fixed_point, speed_fixed_point"""
+    record_op('scene_set_flora_wind', *args)
+
+def scene_rebake_sky_cube(*args) -> None:
+    """scene_rebake_sky_cube"""
+    record_op('scene_rebake_sky_cube', *args)
+
+def scene_set_weather_direction(*args) -> None:
+    """scene_set_weather_direction, angle"""
+    record_op('scene_set_weather_direction', *args)
+
 def edit_mode_get_num_selected_prop_instances(*args) -> None:
     """edit_mode_get_num_selected_prop_instances, destination"""
     record_op('edit_mode_get_num_selected_prop_instances', *args)
@@ -5562,9 +5782,33 @@ def edit_mode_set_enabled(*args) -> None:
     """edit_mode_set_enabled, value"""
     record_op('edit_mode_set_enabled', *args)
 
+def edit_mode_in_edit_objects_mode(*args) -> None:
+    """edit_mode_in_edit_objects_mode"""
+    record_op('edit_mode_in_edit_objects_mode', *args)
+
+def edit_mode_get_mode(*args) -> None:
+    """edit_mode_get_mode, destination"""
+    record_op('edit_mode_get_mode', *args)
+
+def edit_mode_window_open(*args) -> None:
+    """edit_mode_window_open"""
+    record_op('edit_mode_window_open', *args)
+
 def update_material(*args) -> None:
     """update_material, material_name, new_material_name"""
     record_op('update_material', *args)
+
+def reload_item_kinds(*args) -> None:
+    """reload_item_kinds, [change_file], [file_name]"""
+    record_op('reload_item_kinds', *args)
+
+def reload_troops(*args) -> None:
+    """reload_troops, [change_file], [file_name]"""
+    record_op('reload_troops', *args)
+
+def reload_parties(*args) -> None:
+    """reload_parties, [change_file], [file_name]"""
+    record_op('reload_parties', *args)
 
 def menu_create_new(*args) -> None:
     """menu_create_new, destination, text, [mesh_name], [flags], [script_no], [script_param]"""
@@ -5595,16 +5839,24 @@ def overlay_button_set_type(*args) -> None:
     record_op('overlay_button_set_type', *args)
 
 def overlay_get_scroll_pos(*args) -> None:
-    """overlay_get_scroll_pos, destination_fixed_point, overlay_no"""
+    """overlay_get_scroll_pos, destination_fixed_point, overlay_no, [horizontal]"""
     record_op('overlay_get_scroll_pos', *args)
 
 def overlay_set_scroll_pos(*args) -> None:
-    """overlay_set_scroll_pos, overlay_no, value_fixed_point"""
+    """overlay_set_scroll_pos, overlay_no, value_fixed_point, [horizontal]"""
     record_op('overlay_set_scroll_pos', *args)
 
 def overlay_enable(*args) -> None:
     """overlay_enable, overlay_no, enable_or_disable"""
     record_op('overlay_enable', *args)
+
+def overlay_item_set_text(*args) -> None:
+    """overlay_item_set_text, overlay_no, item_no, text"""
+    record_op('overlay_item_set_text', *args)
+
+def start_conversation_presentation(*args) -> None:
+    """start_conversation_presentation, presentation_no"""
+    record_op('start_conversation_presentation', *args)
 
 def array_create(*args) -> None:
     """array_create, destination, type_id, Dim 0, [Dim 1], [Dim 2], [Dim 3], [Dim 4], [Dim 5], [Dim 6], [Dim 7], [Dim 8], [Dim 9], [Dim 10], [Dim 11], [Dim 12], [Dim 13]"""
@@ -5743,7 +5995,7 @@ def lua_push_pos(*args) -> None:
     record_op('lua_push_pos', *args)
 
 def lua_get_type(*args) -> None:
-    """lua_get_type, destination"""
+    """lua_get_type, destination, index"""
     record_op('lua_get_type', *args)
 
 def lua_call(*args) -> None:
@@ -5754,6 +6006,18 @@ def lua_triggerCallback(*args) -> None:
     """lua_triggerCallback, reference, triggerPart, [context]"""
     record_op('lua_triggerCallback', *args)
 
+def lua_test(*args) -> None:
+    """lua_test, index"""
+    record_op('lua_test', *args)
+
 def skin_set_blood_color(*args) -> None:
     """skin_set_blood_color, skin_no, color"""
     record_op('skin_set_blood_color', *args)
+
+def skeleton_model_set_bone_body_section(*args) -> None:
+    """skeleton_model_set_bone_body_section, skeleton_model_name, bone_no, body_section"""
+    record_op('skeleton_model_set_bone_body_section', *args)
+
+def skeleton_model_clean_body_sections(*args) -> None:
+    """skeleton_model_clean_body_sections, skeleton_model_name"""
+    record_op('skeleton_model_clean_body_sections', *args)

@@ -57,8 +57,7 @@ def validate_record(record):
 
 
 def validate_document(document):
-    if len(ordered_owners(document.records, 'skin')) > 16:
-        raise ValueError('The engine supports at most sixteen skin slots')
+    ordered_owners(document.records, 'skin')
     for record in document.records:
         validate_record(record)
 

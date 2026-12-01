@@ -121,3 +121,8 @@ def pack4f(a,b,c,d):
   ci = get_byte(c)
   di = get_byte(d)
   return ((di << 24) | (ci << 16) | (bi << 8) | ai)
+
+
+# WSE2 SDK additions.
+acf_apply_slope_for_human = 4
+acf_lock_rotation = 2048

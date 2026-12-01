@@ -125,9 +125,11 @@ These checks establish data reconstruction fidelity. In-game behavior has not
 been tested. SceneObj binaries and other referenced assets remain external;
 `game_variables.txt` is independent configuration outside module-system scope.
 
-The opcode catalog includes additional operations used by WSE2 multiplayer
-campaign modules. These definitions preserve operation data; they do not
-provide WSE2 or validate runtime compatibility.
+The opcode catalog includes the supplied WSE2 SDK's operations and extended
+signatures. SDK constants are available in the corresponding `interlay.header_*`
+modules and `interlay.triggers`; see [WSE2 source support](docs/source/WSE2.md).
+These definitions preserve operation data; they do not provide WSE2 or validate
+runtime compatibility.
 
 ## Working with AI assistants
 

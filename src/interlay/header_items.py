@@ -402,3 +402,10 @@ ixmesh_inventory   = 0x1000000000000000
 ixmesh_flying_ammo = 0x2000000000000000
 ixmesh_carry       = 0x3000000000000000
 
+
+# WSE2 SDK additions.
+itp_shield_no_parry = 16384
+itp_offset_mortschlag = 1152921504606846976
+itp_covers_hands = 1152921504606846976
+itp_crush_through_any_direction = 2305843009213693952
+itp_offset_flip = 4611686018427387904

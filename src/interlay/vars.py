@@ -8,7 +8,7 @@ Supports both index access (l[0]) and attribute access (l.local_0, l.agent_id).
 import re
 from dataclasses import dataclass
 from contextlib import contextmanager
-from typing import Union, Dict
+from typing import Dict
 
 
 class VarRef:
@@ -18,7 +18,7 @@ class VarRef:
     Can be serialized back to IR0.
     """
     
-    def __init__(self, vtype: str, index: int, name: str = None):
+    def __init__(self, vtype: str, index: int | str, name: str | None = None):
         self.type = vtype
         self.index = index
         self.name = name  # Optional semantic name

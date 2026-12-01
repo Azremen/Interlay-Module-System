@@ -3,7 +3,7 @@ from .base import Entity
 class OperationBlock(Entity):
     """Python macro source that emits a Warband operation block."""
 
-    def run(self):
+    def run(self) -> object:
         pass
 
 

@@ -42,5 +42,5 @@ class ItemsTranspiler(AlphabeticalTranspiler):
         attributes['factions'] = '[' + ', '.join(ref(v) for v in r['factions']) + ']'
         return attributes, prefix, refs, header_imports, additional
 
-    def operation_methods(self, r):
+    def operation_methods(self, record):
         return []

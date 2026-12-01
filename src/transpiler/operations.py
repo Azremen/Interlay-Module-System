@@ -21,7 +21,10 @@ def get_opcodes() -> Dict:
     if _OPCODES is None:
         opcodes_path = Path(__file__).parent.parent / 'data' / 'opcodes.json'
         with open(opcodes_path, 'r', encoding='utf-8') as f:
-            _OPCODES = json.load(f)
+            opcodes = json.load(f)
+        if not isinstance(opcodes, dict):
+            raise ValueError(f'Opcode database must be a JSON object: {opcodes_path}')
+        _OPCODES = opcodes
     return _OPCODES
 
 

@@ -36,8 +36,8 @@ class DialoguesTranspiler(AlphabeticalTranspiler):
                           text=repr(r['text']), voice=repr(r['voice']))
         return attributes, prefix, refs, header_imports, additional
 
-    def operation_methods(self, r):
-        return [('conditions', r['conditions']), ('run', r['consequences'])]
+    def operation_methods(self, record):
+        return [('conditions', record['conditions']), ('run', record['consequences'])]
 
     def extra_sources(self, document):
         from src.transpiler.dialog_states import render_states

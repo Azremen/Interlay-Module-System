@@ -221,8 +221,13 @@ class RecordsPipelineTests(unittest.TestCase):
                     labels = []
                     for node in ast.parse(file.read_text()).body:
                         if isinstance(node, ast.ClassDef) and any(isinstance(base, ast.Name) and base.id == FORMATS[kind].class_name for base in node.bases):
-                            name = next((assign.value.value for assign in node.body if isinstance(assign, ast.Assign)
-                                         and isinstance(assign.targets[0], ast.Name) and assign.targets[0].id == 'name'), node.name)
+                            name_value = next((assign.value for assign in node.body if isinstance(assign, ast.Assign)
+                                               and isinstance(assign.targets[0], ast.Name) and assign.targets[0].id == 'name'), None)
+                            if name_value is None:
+                                name = node.name
+                            else:
+                                assert isinstance(name_value, ast.Constant) and isinstance(name_value.value, str)
+                                name = name_value.value
                             labels.append(name)
                     self.assertEqual(labels, sorted(labels, key=str.casefold))
             self.build(root)

@@ -31,5 +31,5 @@ class MapIconsTranspiler(AlphabeticalTranspiler):
                           sound=ref(r['sound']), offset=repr(tuple(r['offset'])))
         return attributes, prefix, refs, header_imports, additional
 
-    def operation_methods(self, r):
+    def operation_methods(self, record):
         return []

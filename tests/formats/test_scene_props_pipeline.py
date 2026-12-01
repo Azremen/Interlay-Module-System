@@ -13,10 +13,10 @@ from src.compiler.source import ProjectCompiler
 from src.decompiler.module import ModuleDecompiler
 from src.decompiler.scene_props import ScenePropsDecompiler
 from src.decompiler.symbols import ModuleLookup
-from src.interlay.scene_props import get_spr_hit_points
+from src.interlay.scene_props import get_spr_hit_points, sokf_weapon_knock_back_collision
 from src.ir0 import ModuleDocument
 from src.transpiler.module import transpile_module
-from src.transpiler.scene_props import ScenePropsTranspiler
+from src.transpiler.scene_props import ScenePropsTranspiler, format_flags
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -24,6 +24,11 @@ OPCODES = REPO / 'src/data/opcodes.json'
 
 
 class ScenePropTests(unittest.TestCase):
+    def test_wse2_knockback_flag_overlap_does_not_change_use_time_rendering(self):
+        flags, imports = format_flags(sokf_weapon_knock_back_collision)
+        self.assertEqual(flags, 'spr_use_time(1)')
+        self.assertEqual(imports, {'spr_use_time'})
+
     def build(self, root):
         with contextlib.redirect_stdout(io.StringIO()):
             ProjectCompiler(str(OPCODES)).compile_directory(Path(str(root / 'src/scripts')).parent, Path(str(root / 'ir0/scripts.json')).parent, scripts_filename=Path(str(root / 'ir0/scripts.json')).name)

@@ -76,8 +76,14 @@ class TextPipelineTests(unittest.TestCase):
             files = sorted((root / 'src/texts').glob('strings_*.py'))
             self.assertEqual([p.name for p in files], ['strings_a.py', 'strings_b_01.py', 'strings_b_02.py', 'strings_z.py'])
             for path in files:
-                keys_in_file = [next(kw.value.value for kw in node.value.keywords if kw.arg == 'localization')
-                                for node in ast.parse(path.read_text()).body if isinstance(node, ast.Assign)]
+                keys_in_file = []
+                for node in ast.parse(path.read_text()).body:
+                    if not isinstance(node, ast.Assign):
+                        continue
+                    assert isinstance(node.value, ast.Call), 'Expected a text declaration call'
+                    key = next(kw.value for kw in node.value.keywords if kw.arg == 'localization')
+                    assert isinstance(key, ast.Constant) and isinstance(key.value, str), 'Expected a string localization'
+                    keys_in_file.append(key.value)
                 self.assertEqual(keys_in_file, sorted(keys_in_file, key=str.casefold))
             self.assertFalse((root / 'src/texts/strings.py').exists())
             self.assertFalse((root / 'src/texts/quick_strings.py').exists())
@@ -94,12 +100,14 @@ class TextPipelineTests(unittest.TestCase):
         first = document.register_text('quick_string', 'Welcome to the server, player!')
         second = document.register_text('quick_string', 'Welcome to the server, friend!')
         self.assertEqual(first.localization, 'Welcome_to_the_serve')
+        assert first.localization is not None
         self.assertEqual(len(first.localization), 20)
         self.assertEqual(second.localization, 'Welcome_to_the_server')
         self.assertIs(document.register_text('quick_string', first.value), first)
         a = document.register_text('quick_string', 'a b')
         b = document.register_text('quick_string', 'a-b')
-        self.assertEqual((a.localization, b.localization), ('a_b', 'a_b1'))
+        c = document.register_text('quick_string', 'a`b')
+        self.assertEqual((a.localization, b.localization, c.localization), ('a_b', 'a_b1', 'a_b2'))
         regular = document.register_text('string', 'Welcome to the server, player!')
         self.assertEqual(regular.localization, 'welcome_to_the_serve')
         imported = document.register_text('quick_string', 'Hello', 'Original_Explicit_Key_Over_20_Characters')
@@ -182,8 +190,10 @@ class TextPipelineTests(unittest.TestCase):
             compile_project(scripts, output)
             texts = TextResourcesDocument.load(str(output.parent / 'texts.json'))
             self.assertEqual(len(texts.entries), 8)
-            self.assertEqual(texts._find_entry('welcome').id, 1)
-            self.assertEqual(texts._find_entry('!fist').id, 0)
+            welcome, fist = texts._find_entry('welcome'), texts._find_entry('!fist')
+            assert welcome is not None and fist is not None
+            self.assertEqual(welcome.id, 1)
+            self.assertEqual(fist.id, 0)
             self.assertIsNotNone(texts._find_entry('an_unused_text'))
             self.assertIsNotNone(texts._find_entry('!Generated_quick_text'))
             self.assertIsNone(texts._find_entry('!ignored'))

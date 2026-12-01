@@ -2,7 +2,7 @@
 import json
 from collections import Counter
 from pathlib import Path
-from src.ir0 import Param, encode_param, TextResourcesDocument
+from src.ir0 import Param, ScriptsFile, encode_param, TextResourcesDocument
 from src.catalog import ENTITY_FORMATS
 
 class SymbolResolver:
@@ -76,12 +76,15 @@ class SymbolResolver:
     def _load_record_map(self, path, kind):
         from src.compiler.owners import ordered_owners
         spec = ENTITY_FORMATS[kind]
-        self._record_maps[spec.reference_type] = {}
+        reference_type = spec.reference_type
+        if reference_type is None:
+            raise ValueError(f'Format {kind!r} has no reference type')
+        self._record_maps[reference_type] = {}
         if path is not None and Path(path).exists():
             data = json.loads(Path(path).read_text(encoding='utf-8'))
             if data.get('kind') != kind or data.get('version') != spec.version:
                 raise ValueError(f'Expected {kind} version {spec.version} document')
-            self._record_maps[spec.reference_type] = {r['name']: r['id'] for r in ordered_owners(data['records'], kind)}
+            self._record_maps[reference_type] = {r['name']: r['id'] for r in ordered_owners(data['records'], kind)}
 
     def load_record_maps(self, directory):
         self._record_maps = {}

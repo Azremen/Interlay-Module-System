@@ -62,3 +62,7 @@ def get_spr_use_time(flags):
 
 spanim_linear = 0
 spanim_loop_linear = 4
+
+
+# WSE2 SDK additions.
+sokf_weapon_knock_back_collision = 268435456

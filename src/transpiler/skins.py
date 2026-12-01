@@ -14,7 +14,9 @@ class SkinsTranspiler(AlphabeticalTranspiler):
     header_module = 'header_skins'
     reserved_names = ('FaceKey', 'FaceTexture', 'SkinVoice', 'FaceConstraint')
     validate_record = staticmethod(validate_record)
-    validate_document = staticmethod(validate_document)
+
+    def validate_document(self, document):
+        validate_document(document)
 
     def format_fields(self, record, symbol, used, attributes):
         refs, additional = set(), set()

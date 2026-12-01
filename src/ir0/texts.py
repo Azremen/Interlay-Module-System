@@ -193,6 +193,7 @@ class TextResourcesDocument:
             raise ValueError(f"Invalid numeric text ID: {id!r}")
         prefix = "!" if kind == "quick_string" else ""
         automatic = localization is None
+        full = None
         if automatic:
             table = str.maketrans({**{c: "_" for c in " '`()-\t"}, ",": None, "|": None})
             full = value.replace("\r\n", "\n").replace("\r", "\n").replace("\n", "^").translate(table)
@@ -233,11 +234,10 @@ class TextResourcesDocument:
                 if id is not None:
                     existing.id = id
                 return existing
-            if not automatic:
+            if full is None:
                 raise ValueError(f"Conflicting definition for text {prefix + localization!r}")
-            if length < len(full):
-                length += 1
-                localization = full[:length]
+            if len(localization) < len(full):
+                localization = full[:len(localization) + 1]
             else:
                 localization = f"{full}{suffix}"
                 suffix += 1

@@ -9,9 +9,19 @@ from src.transpiler.owners import plan_trigger_sharing, python_name
 from src.transpiler.trigger_blocks import TriggerTranspiler
 
 class AlphabeticalTranspiler(TriggerTranspiler):
+    kind: str
+    version: int
+    class_name: str
     has_triggers = False
     header_module = None
     reserved_names = ()
+
+    @staticmethod
+    def validate_record(record) -> None:
+        raise NotImplementedError
+
+    def format_fields(self, record, symbol, used, attributes, /) -> tuple[dict, list, set, set, set]:
+        raise NotImplementedError
 
     def validate_document(self, document):
         pass

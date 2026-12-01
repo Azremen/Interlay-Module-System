@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from typing import TYPE_CHECKING
 
 from src.compiler.operations import OperationRecorder
 from src.compiler.source import ProjectCompiler
@@ -21,12 +22,21 @@ from src.decompiler.symbols import ModuleLookup
 from src.decompiler.simple_triggers import SimpleTriggersDecompiler
 from src.ir0 import TextResourcesDocument, ModuleDocument, TriggerDefinition
 from src.transpiler.module import transpile_module
-from interlay.context import CompilerContext, get_current_context, set_current_context
-from interlay.logic import n, try_begin
-from interlay.ops import assign, eq, display_message
-from interlay.script import OperationBlock, Script
-from interlay.triggers import SimpleTrigger, Trigger, ti_on_agent_spawn
-from interlay.vars import l
+# The recorder uses the top-level runtime; keep its shared context at runtime.
+if TYPE_CHECKING:
+    from src.interlay.context import CompilerContext, get_current_context, set_current_context
+    from src.interlay.logic import n, try_begin
+    from src.interlay.ops import assign, eq, display_message
+    from src.interlay.script import OperationBlock, Script
+    from src.interlay.triggers import SimpleTrigger, Trigger, ti_on_agent_spawn
+    from src.interlay.vars import l
+else:
+    from interlay.context import CompilerContext, get_current_context, set_current_context
+    from interlay.logic import n, try_begin
+    from interlay.ops import assign, eq, display_message
+    from interlay.script import OperationBlock, Script
+    from interlay.triggers import SimpleTrigger, Trigger, ti_on_agent_spawn
+    from interlay.vars import l
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -34,6 +44,45 @@ OPCODES = REPO / 'src/data/opcodes.json'
 
 
 class TriggerPipelineTests(unittest.TestCase):
+    def test_wse2_trigger_names_and_constants_roundtrip(self):
+        from src.interlay.header_common import fp127, sort_m_str_ci_desc
+        from src.interlay.header_flora_kinds import fkf_variant
+        from src.interlay.header_items import itp_covers_hands
+        from src.interlay.header_presentations import tf_scrollable_horizontal
+        from src.interlay.scene_props import sokf_weapon_knock_back_collision
+        from src.interlay.triggers import (
+            TRIGGER_NAMES, acd_module_report, aco_mode, ti_on_cheat_detected,
+            ti_on_scene_prop_stepped_on, ti_on_scene_prop_intersect_with_agent,
+        )
+        self.assertEqual((fp127, sort_m_str_ci_desc), (127, 3))
+        self.assertEqual(fkf_variant(127), 127 << 48)
+        self.assertEqual((itp_covers_hands, tf_scrollable_horizontal, sokf_weapon_knock_back_collision),
+                         (0x1000000000000000, 0x40000, 0x10000000))
+        self.assertEqual((acd_module_report, aco_mode), (100, 0))
+        self.assertEqual(ti_on_scene_prop_stepped_on, ti_on_scene_prop_intersect_with_agent)
+        self.assertEqual(TRIGGER_NAMES[ti_on_cheat_detected], 'ti_on_cheat_detected')
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            module = root / 'input'
+            module.mkdir()
+            originals = {
+                'scripts.txt': 'scriptsfile version 1\n0\n',
+                'strings.txt': 'stringsfile version 1\n0\n',
+                'quick_strings.txt': '0\n',
+                'simple_triggers.txt': 'simple_triggers_file version 1\n1\n-114.000000 0\n',
+            }
+            for name, value in originals.items():
+                (module / name).write_text(value)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ModuleDecompiler(str(module)).decompile(str(root / 'imported'))
+                transpile_module(root / 'imported', root / 'src')
+                ProjectCompiler().compile_directory(root / 'src', root / 'fresh')
+                export_module(str(root / 'fresh'), str(root / 'output'))
+            generated = ''.join(path.read_text() for path in (root / 'src/triggers').glob('*.py'))
+            self.assertIn('ti_on_cheat_detected', generated)
+            for name, value in originals.items():
+                self.assertEqual((root / 'output' / name).read_text().split(), value.split(), name)
+
     def test_outside_callbacks_are_supported_without_changing_class_defaults(self):
         def server_check():
             eq(1, 1)

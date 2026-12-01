@@ -4,7 +4,6 @@ Executes toolchain commands and captures output.
 """
 import subprocess
 import threading
-from pathlib import Path
 from typing import Callable, Optional
 
 
@@ -32,7 +31,11 @@ class Runner:
                 bufsize=1,
             )
             
-            for line in self.process.stdout:
+            stdout = self.process.stdout
+            if stdout is None:
+                raise RuntimeError("Subprocess output pipe is unavailable")
+
+            for line in stdout:
                 line = line.strip()
                 if line:
                     # Detect errors in output

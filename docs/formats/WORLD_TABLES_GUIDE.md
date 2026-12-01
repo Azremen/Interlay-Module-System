@@ -214,8 +214,8 @@ Voice TXT fields are textual `snd_*` tokens. Named sound references compile to
 those names; unknown literal tokens stay literal. Numeric references require the
 sound table. Both `blood_1` and `blood_2` accept particle references. Constraints
 contain value, comparison, and ordered weight/key-index pairs. No module-specific
-face-key constants are inferred. There are at most sixteen skin slots, with no
-invented operation tag.
+face-key constants are inferred. More than sixteen skin records require a
+compatible engine such as WSE2; there is no invented operation tag.
 
 ## World-map geometry
 

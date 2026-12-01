@@ -1,13 +1,4 @@
-import sys
 import os
-
-def compare_scripts(target_file, compiled_file):
-    if not os.path.exists(target_file):
-        print(f"Error: Target file {target_file} not found")
-        return
-    if not os.path.exists(compiled_file):
-        print(f"Error: Compiled file {compiled_file} not found")
-        return
 
 def parse_scripts(filename):
     scripts = {}

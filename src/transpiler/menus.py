@@ -47,5 +47,5 @@ class MenusTranspiler(AlphabeticalTranspiler):
         attributes['options'] = '[' + ', '.join(options) + ']'
         return attributes, prefix, refs, header_imports, additional
 
-    def operation_methods(self, r):
-        return [('run', r['operations'])]
+    def operation_methods(self, record):
+        return [('run', record['operations'])]

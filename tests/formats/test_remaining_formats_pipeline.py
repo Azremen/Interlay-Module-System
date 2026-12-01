@@ -150,15 +150,31 @@ class RemainingFormatTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MapDecompiler().parse(bad)
 
-    def test_skin_and_geometry_slot_limits_fail_before_publication(self):
-        for kind, count in [('skins', 17), ('map', 2)]:
-            with tempfile.TemporaryDirectory() as temporary:
-                root = Path(temporary)
-                directory = root / 'src' / kind
-                directory.mkdir(parents=True)
-                cls = ALL_FORMATS[kind].class_name
-                (directory / 'definitions.py').write_text(f'from interlay.{kind} import {cls}\n' + ''.join(
-                    f'class entry_{i}({cls}):\n    pass\n' for i in range(count)))
-                with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
-                    ProjectCompiler().compile_directory(root / 'src', root / 'ir0')
-                self.assertFalse((root / 'ir0').exists())
+    def test_wse2_extended_skins_roundtrip(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / 'src' / 'skins'
+            directory.mkdir(parents=True)
+            (directory / 'definitions.py').write_text('from interlay.skins import Skin\n' + ''.join(
+                f'class skin_{i}(Skin):\n    id = {i}\n' for i in range(17)))
+            self.build(root)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ModuleDecompiler(str(root / 'output')).decompile(str(root / 'imported'))
+                transpile_module(root / 'imported', root / 'generated')
+                ProjectCompiler().compile_directory(root / 'generated', root / 'fresh')
+                export_module(str(root / 'fresh'), str(root / 'fresh_output'))
+            expected = (root / 'output/skins.txt').read_text().split()
+            self.assertEqual(expected[3], '17')
+            self.assertEqual(expected, (root / 'fresh_output/skins.txt').read_text().split())
+
+    def test_geometry_slot_limit_fails_before_publication(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            directory = root / 'src' / 'map'
+            directory.mkdir(parents=True)
+            cls = ALL_FORMATS['map'].class_name
+            (directory / 'definitions.py').write_text(f'from interlay.map import {cls}\n' + ''.join(
+                f'class entry_{i}({cls}):\n    pass\n' for i in range(2)))
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
+                ProjectCompiler().compile_directory(root / 'src', root / 'ir0')
+            self.assertFalse((root / 'ir0').exists())

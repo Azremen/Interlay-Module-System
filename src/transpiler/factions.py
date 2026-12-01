@@ -13,7 +13,9 @@ class FactionsTranspiler(AlphabeticalTranspiler):
     version = 1
     header_module = 'header_factions'
     validate_record = staticmethod(validate_record)
-    validate_document = staticmethod(validate_document)
+
+    def validate_document(self, document):
+        validate_document(document)
 
     def format_fields(self, record, symbol, used, attributes):
         attributes['display_name'] = repr(record['display_name'])

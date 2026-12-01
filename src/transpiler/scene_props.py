@@ -15,7 +15,8 @@ from src.transpiler.trigger_blocks import TriggerTranspiler
 TYPE_FLAGS = {value: name for name, value in vars(header).items()
               if name.startswith('sokf_type_') and name != 'sokf_type_mask'}
 BIT_FLAGS = {value: name for name, value in vars(header).items()
-             if name.startswith('sokf_') and not name.startswith('sokf_type_')}
+             if name.startswith('sokf_') and not name.startswith('sokf_type_')
+             and not value & (header.spbf_init_use_time_mask << header.spbf_use_time_bits)}
 
 
 def group_plain_props(records, target=200):

@@ -52,13 +52,13 @@
   },
   "1021": {
     "name": "set_camera_follow_party",
-    "params": 1,
-    "signature": "set_camera_follow_party, <party_id>"
+    "params": 2,
+    "signature": "set_camera_follow_party, <party_no>, [<instant>]"
   },
   "1025": {
     "name": "start_map_conversation",
-    "params": 1,
-    "signature": "start_map_conversation,<troop_id>"
+    "params": 5,
+    "signature": "start_map_conversation, <troop_id>, [<troop_dna>], [<set_dialog_state>], [<dialog_state>], [<from_presentation>]"
   },
   "103": {
     "name": "party_can_join",
@@ -317,8 +317,8 @@
   },
   "12": {
     "name": "try_for_agents",
-    "params": 3,
-    "signature": "try_for_agents, <destination>, [<position_no>], [<radius_fixed_point>]"
+    "params": 4,
+    "signature": "try_for_agents, <cur_agent_no>, [<position_no>], [<radius_fixed_point>], [<use_mission_grid>]"
   },
   "1201": {
     "name": "party_join",
@@ -497,8 +497,8 @@
   },
   "1300": {
     "name": "start_encounter",
-    "params": 1,
-    "signature": "start_encounter, <party_id>"
+    "params": 2,
+    "signature": "start_encounter, <encountered_party_no>, [<party_no>]"
   },
   "1301": {
     "name": "leave_encounter",
@@ -1161,7 +1161,7 @@
   "1680": {
     "name": "party_get_battle_opponent",
     "params": 2,
-    "signature": "party_get_battle_opponent, <destination>, <party_id>"
+    "signature": "party_get_battle_opponent, <destination>, <party_no>"
   },
   "1681": {
     "name": "party_get_icon",
@@ -1492,8 +1492,8 @@
   },
   "1748": {
     "name": "agent_set_scripted_destination_no_attack",
-    "params": 3,
-    "signature": "agent_set_scripted_destination_no_attack, <agent_id>, <position>, <auto_set_z_to_ground_level>"
+    "params": 4,
+    "signature": "agent_set_scripted_destination_no_attack, <agent_no>, <position_register_no>, [<auto_set_z_to_ground_level>], [<no_rethink>]"
   },
   "1749": {
     "name": "agent_fade_out",
@@ -1533,22 +1533,22 @@
   "1756": {
     "name": "agent_get_attached_scene_prop",
     "params": 3,
-    "signature": "agent_get_attached_scene_prop, <destination>, <agent_id>, [<no>]"
+    "signature": "agent_get_attached_scene_prop, <destination>, <agent_no>, [<attached_prop_index>]"
   },
   "1757": {
     "name": "agent_set_attached_scene_prop",
     "params": 5,
-    "signature": "agent_set_attached_scene_prop, <agent_id>, <scene_prop_id>, [<no>], [<bone_no>], [<use_bone_rotation>]"
+    "signature": "agent_set_attached_scene_prop, <agent_no>, <prop_instance_no>, [<attached_prop_index>], [<bone_no>], [<use_bone_rotation>]"
   },
   "1758": {
     "name": "agent_set_attached_scene_prop_x",
     "params": 3,
-    "signature": "agent_set_attached_scene_prop_x, <agent_id>, <value>, [<no>]"
+    "signature": "agent_set_attached_scene_prop_x, <agent_no>, <value>, [<attached_prop_index>]"
   },
   "1759": {
     "name": "agent_set_attached_scene_prop_z",
     "params": 3,
-    "signature": "agent_set_attached_scene_prop_z, <agent_id>, <value>, [<no>]"
+    "signature": "agent_set_attached_scene_prop_z, <agent_no>, <value>, [<attached_prop_index>]"
   },
   "1760": {
     "name": "agent_get_time_elapsed_since_removed",
@@ -1652,8 +1652,8 @@
   },
   "1780": {
     "name": "entry_point_get_position",
-    "params": 2,
-    "signature": "entry_point_get_position, <position>, <entry_no>"
+    "params": 3,
+    "signature": "entry_point_get_position, <position_register>, <entry_no>, [<shifted>]"
   },
   "1781": {
     "name": "entry_point_set_position",
@@ -1803,7 +1803,7 @@
   "1809": {
     "name": "agent_set_attached_scene_prop_y",
     "params": 3,
-    "signature": "agent_set_attached_scene_prop_y, <agent_id>, <value>, [<no>]"
+    "signature": "agent_set_attached_scene_prop_y, <agent_no>, <value>, [<attached_prop_index>]"
   },
   "1810": {
     "name": "scene_prop_get_num_instances",
@@ -2037,8 +2037,8 @@
   },
   "1880": {
     "name": "prop_instance_intersects_with_prop_instance",
-    "params": 2,
-    "signature": "prop_instance_intersects_with_prop_instance, <checked_scene_prop_id>, <scene_prop_id>"
+    "params": 3,
+    "signature": "prop_instance_intersects_with_prop_instance, <checked_scene_prop_no>, <prop_instance_no>, [<check_polygon_to_polygon>]"
   },
   "1881": {
     "name": "prop_instance_play_sound",
@@ -3317,8 +3317,8 @@
   },
   "2350": {
     "name": "str_store_player_username",
-    "params": 2,
-    "signature": "str_store_player_username, <string_register>, <player_id>"
+    "params": 3,
+    "signature": "str_store_player_username, <string_register>, <player_no>, [<force_real>]"
   },
   "2351": {
     "name": "str_store_server_password",
@@ -3512,13 +3512,13 @@
   },
   "260": {
     "name": "options_get_damage_to_player",
-    "params": 1,
-    "signature": "options_get_damage_to_player, <destination>"
+    "params": 2,
+    "signature": "options_get_damage_to_player, <destination>, [<percentage>]"
   },
   "261": {
     "name": "options_set_damage_to_player",
-    "params": 1,
-    "signature": "options_set_damage_to_player, <value>"
+    "params": 2,
+    "signature": "options_set_damage_to_player, <value>, [<percentage>]"
   },
   "2610": {
     "name": "prop_instance_deform_to_time",
@@ -3552,13 +3552,13 @@
   },
   "262": {
     "name": "options_get_damage_to_friends",
-    "params": 1,
-    "signature": "options_get_damage_to_friends, <destination>"
+    "params": 2,
+    "signature": "options_get_damage_to_friends, <destination>, [<percentage>]"
   },
   "263": {
     "name": "options_set_damage_to_friends",
-    "params": 1,
-    "signature": "options_set_damage_to_friends, <value>"
+    "params": 2,
+    "signature": "options_set_damage_to_friends, <value>, [<percentage>]"
   },
   "264": {
     "name": "options_get_combat_ai",
@@ -3925,6 +3925,11 @@
     "params": 2,
     "signature": "player_temp_ban, <player_no>, <ban_time>"
   },
+  "2905": {
+    "name": "player_get_wse2_version",
+    "params": 2,
+    "signature": "player_get_wse2_version, <destination>, <player_no>"
+  },
   "2906": {
     "name": "player_get_party_id",
     "params": 2,
@@ -3934,6 +3939,16 @@
     "name": "player_set_party_id",
     "params": 2,
     "signature": "player_set_party_id, <player_no>, <party_no>"
+  },
+  "2908": {
+    "name": "player_get_anticheat_stat",
+    "params": 3,
+    "signature": "player_get_anticheat_stat, <destination>, <player_no>, <stat_no>"
+  },
+  "2909": {
+    "name": "player_anticheat_report",
+    "params": 2,
+    "signature": "player_anticheat_report, <player_no>, <value>"
   },
   "3": {
     "name": "try_end",
@@ -4143,6 +4158,41 @@
     "params": 1,
     "signature": "set_campaign_time, <value>"
   },
+  "3039": {
+    "name": "get_mouse_map_coordinates",
+    "params": 1,
+    "signature": "get_mouse_map_coordinates, <position_register>"
+  },
+  "3040": {
+    "name": "profiler_start",
+    "params": 0,
+    "signature": "profiler_start"
+  },
+  "3041": {
+    "name": "profiler_stop",
+    "params": 0,
+    "signature": "profiler_stop"
+  },
+  "3042": {
+    "name": "profiler_is_recording",
+    "params": 0,
+    "signature": "profiler_is_recording"
+  },
+  "3043": {
+    "name": "profiler_mark",
+    "params": 1,
+    "signature": "profiler_mark, <string_1>"
+  },
+  "3044": {
+    "name": "conversation_screen_auto_update_choice",
+    "params": 0,
+    "signature": "conversation_screen_auto_update_choice"
+  },
+  "3045": {
+    "name": "show_hud",
+    "params": 1,
+    "signature": "show_hud, <value>"
+  },
   "31": {
     "aliases": [
       "neq"
@@ -4154,7 +4204,7 @@
   "3100": {
     "name": "game_key_get_key",
     "params": 4,
-    "signature": "game_key_get_key, <destination>, <game_key_no>, [<alternarive>], [<modifier>]"
+    "signature": "game_key_get_key, <destination>, <game_key_no>, [<alternative>], [<modifier>]"
   },
   "3101": {
     "name": "key_released",
@@ -4469,6 +4519,136 @@
     "params": 2,
     "signature": "agent_get_current_ai_mesh_face_group, <destination>, <agent_no>"
   },
+  "3335": {
+    "name": "agent_set_time_speed_multiplier",
+    "params": 2,
+    "signature": "agent_set_time_speed_multiplier, <agent_no>, <value_fixed_point>"
+  },
+  "3336": {
+    "name": "agent_get_time_speed_multiplier",
+    "params": 2,
+    "signature": "agent_get_time_speed_multiplier, <destination_fixed_point>, <agent_no>"
+  },
+  "3337": {
+    "name": "agent_kick",
+    "params": 1,
+    "signature": "agent_kick, <agent_no>"
+  },
+  "3338": {
+    "name": "agent_set_dropped_items_prune_time",
+    "params": 2,
+    "signature": "agent_set_dropped_items_prune_time, <agent_no>, <value>"
+  },
+  "3339": {
+    "name": "agent_set_missile_items_prune_time",
+    "params": 2,
+    "signature": "agent_set_missile_items_prune_time, <agent_no>, <value>"
+  },
+  "3340": {
+    "name": "agent_set_action_speed_modifier",
+    "params": 2,
+    "signature": "agent_set_action_speed_modifier, <agent_no>, <value>"
+  },
+  "3341": {
+    "name": "agent_get_action_speed_modifier",
+    "params": 2,
+    "signature": "agent_get_action_speed_modifier, <destination>, <agent_no>"
+  },
+  "3342": {
+    "name": "agent_set_left_hand_weapon_collision",
+    "params": 2,
+    "signature": "agent_set_left_hand_weapon_collision, <agent_no>, <value>"
+  },
+  "3343": {
+    "name": "agent_ai_set_can_weapon_switch",
+    "params": 2,
+    "signature": "agent_ai_set_can_weapon_switch, <agent_no>, <value>"
+  },
+  "3344": {
+    "name": "agent_ai_set_can_fight",
+    "params": 2,
+    "signature": "agent_ai_set_can_fight, <agent_no>, <value>"
+  },
+  "3345": {
+    "name": "agent_fade_out_advanced",
+    "params": 2,
+    "signature": "agent_fade_out_advanced, <agent_no>, <value_fixed_point>"
+  },
+  "3346": {
+    "name": "agent_fade_in_advanced",
+    "params": 2,
+    "signature": "agent_fade_in_advanced, <agent_no>, <value_fixed_point>"
+  },
+  "3347": {
+    "name": "agent_set_voice_sound",
+    "params": 3,
+    "signature": "agent_set_voice_sound, <agent_no>, <type>, <sound_no>"
+  },
+  "3348": {
+    "name": "agent_set_enable_tilt",
+    "params": 2,
+    "signature": "agent_set_enable_tilt, <agent_no>, <value>"
+  },
+  "3349": {
+    "name": "agent_set_rider_rotation_angles",
+    "params": 4,
+    "signature": "agent_set_rider_rotation_angles, <agent_no>, <rotation_type>, <right_side_angle_fixed_point>, <left_side_angle_fixed_point>"
+  },
+  "3350": {
+    "name": "agent_get_rider_rotation_angles",
+    "params": 4,
+    "signature": "agent_get_rider_rotation_angles, <destination_fixed_point>, <agent_no>, <rotation_type>, <side>"
+  },
+  "3351": {
+    "name": "agent_set_default_rider_rotation_angles",
+    "params": 1,
+    "signature": "agent_set_default_rider_rotation_angles, <agent_no>"
+  },
+  "3352": {
+    "name": "agent_ai_set_can_aim",
+    "params": 2,
+    "signature": "agent_ai_set_can_aim, <agent_no>, <value>"
+  },
+  "3353": {
+    "name": "agent_set_can_multihit",
+    "params": 3,
+    "signature": "agent_set_can_multihit, <agent_no>, <value>, [<max_targets>]"
+  },
+  "3354": {
+    "name": "agent_has_multihit",
+    "params": 1,
+    "signature": "agent_has_multihit, <agent_no>"
+  },
+  "3355": {
+    "name": "agent_set_crush_through",
+    "params": 2,
+    "signature": "agent_set_crush_through, <agent_no>, <value>"
+  },
+  "3356": {
+    "name": "agent_get_crush_through",
+    "params": 2,
+    "signature": "agent_get_crush_through, <destination>, <agent_no>"
+  },
+  "3357": {
+    "name": "agent_set_trigger_disabled",
+    "params": 3,
+    "signature": "agent_set_trigger_disabled, <agent_no>, <trigger_id>, <value>"
+  },
+  "3358": {
+    "name": "agent_is_trigger_disabled",
+    "params": 2,
+    "signature": "agent_is_trigger_disabled, <agent_no>, <trigger_id>"
+  },
+  "3359": {
+    "name": "agent_set_can_piercing",
+    "params": 3,
+    "signature": "agent_set_can_piercing, <agent_no>, <value>, [<max_targets>]"
+  },
+  "3360": {
+    "name": "agent_has_piercing",
+    "params": 1,
+    "signature": "agent_has_piercing, <agent_no>"
+  },
   "3400": {
     "name": "multiplayer_send_chat_message_to_player",
     "params": 4,
@@ -4546,8 +4726,8 @@
   },
   "3415": {
     "name": "multiplayer_connect_to_server",
-    "params": 2,
-    "signature": "multiplayer_connect_to_server, <address>, <password>"
+    "params": 3,
+    "signature": "multiplayer_connect_to_server, <address>, <password>, [<campaign>]"
   },
   "3416": {
     "name": "multiplayer_is_campaign",
@@ -4654,6 +4834,21 @@
     "params": 0,
     "signature": "clear_anonymous_players"
   },
+  "3518": {
+    "name": "server_set_ghost_mode_advanced",
+    "params": 5,
+    "signature": "server_set_ghost_mode_advanced, <value>, <can't_be_free>, <team>, <lock_to_view>, <only_players>"
+  },
+  "3519": {
+    "name": "server_set_anticheat_option",
+    "params": 2,
+    "signature": "server_set_anticheat_option, <option_no>, <value>"
+  },
+  "3520": {
+    "name": "server_get_anticheat_option",
+    "params": 2,
+    "signature": "server_get_anticheat_option, <destination>, <option_no>"
+  },
   "36": {
     "name": "entering_town",
     "params": 1,
@@ -4737,7 +4932,7 @@
   "3615": {
     "name": "get_camera_position",
     "params": 1,
-    "signature": "get_camera_position, <position_register_no>"
+    "signature": "get_camera_position, <position_register>"
   },
   "3616": {
     "name": "prop_instance_remove_particle_system",
@@ -4752,12 +4947,37 @@
   "3618": {
     "name": "prop_instance_get_sound_progress",
     "params": 2,
-    "signature": "prop_instance_get_sound_progress, <destination>, <scene_prop_id>"
+    "signature": "prop_instance_get_sound_progress, <destination>, <prop_instance_no>"
   },
   "3619": {
     "name": "set_horse_friendly_fire",
     "params": 1,
     "signature": "set_horse_friendly_fire, <value>"
+  },
+  "3620": {
+    "name": "cast_ray_agents",
+    "params": 4,
+    "signature": "cast_ray_agents, <destination>, <hit_position_register>, <ray_position_register>, [<ray_length_fixed_point>]"
+  },
+  "3621": {
+    "name": "ai_mesh_face_group_translate",
+    "params": 2,
+    "signature": "ai_mesh_face_group_translate, <group_no>, <position_register>"
+  },
+  "3622": {
+    "name": "set_show_crosshair",
+    "params": 1,
+    "signature": "set_show_crosshair, <value>"
+  },
+  "3623": {
+    "name": "shift_entry_point",
+    "params": 1,
+    "signature": "shift_entry_point, <entry_no>"
+  },
+  "3624": {
+    "name": "missile_remove",
+    "params": 1,
+    "signature": "missile_remove, <missile_no>"
   },
   "3625": {
     "name": "scene_prop_remove",
@@ -4904,6 +5124,11 @@
     "params": 5,
     "signature": "cur_item_add_mesh_with_material, <mesh_name_string_no>, <material_name_string_no>, [<lod_begin>], [<lod_end>], [<color>]"
   },
+  "3813": {
+    "name": "item_set_horse_skeleton_model",
+    "params": 2,
+    "signature": "item_set_horse_skeleton_model, <item_kind_no>, <skeleton_model_name>"
+  },
   "388": {
     "name": "multiplayer_send_message_to_server",
     "params": 1,
@@ -4954,6 +5179,11 @@
     "params": 4,
     "signature": "party_stack_upgrade, <party_no>, <party_stack_no>, <amount>, <upgrade_path>"
   },
+  "3906": {
+    "name": "party_stack_set_num_upgradeable",
+    "params": 3,
+    "signature": "party_stack_set_num_upgradeable, <party_no>, <party_stack_no>, <value>"
+  },
   "3907": {
     "name": "party_get_banner_icon",
     "params": 2,
@@ -4973,6 +5203,16 @@
     "name": "multiplayer_send_3_int_to_server",
     "params": 4,
     "signature": "multiplayer_send_3_int_to_server, <message_type>, <value>, <value>, <value>"
+  },
+  "3910": {
+    "name": "party_is_non_player",
+    "params": 1,
+    "signature": "party_is_non_player, <party_no>"
+  },
+  "3911": {
+    "name": "party_get_current_terrain_variant",
+    "params": 2,
+    "signature": "party_get_current_terrain_variant, <destination>, <party_no>"
   },
   "392": {
     "name": "multiplayer_send_4_int_to_server",
@@ -5404,6 +5644,11 @@
     "params": 2,
     "signature": "str_store_skill_desc, <string_register>, <skill_no>"
   },
+  "4246": {
+    "name": "str_store_savegame_md5",
+    "params": 2,
+    "signature": "str_store_savegame_md5, <string_register>, <save_slot_no>"
+  },
   "425": {
     "name": "multiplayer_find_spawn_point",
     "params": 4,
@@ -5551,18 +5796,18 @@
   },
   "4407": {
     "name": "feq",
-    "params": 3,
-    "signature": "feq, <destination_fp_register>, <fp_register_1>, <fp_register_2>"
+    "params": 2,
+    "signature": "feq, <fp_register_1>, <fp_register_2>"
   },
   "4408": {
     "name": "fgt",
-    "params": 3,
-    "signature": "fgt, <destination_fp_register>, <fp_register_1>, <fp_register_2>"
+    "params": 2,
+    "signature": "fgt, <fp_register_1>, <fp_register_2>"
   },
   "4409": {
     "name": "flt",
-    "params": 3,
-    "signature": "flt, <destination_fp_register>, <fp_register_1>, <fp_register_2>"
+    "params": 2,
+    "signature": "flt, <fp_register_1>, <fp_register_2>"
   },
   "441": {
     "name": "player_get_unique_id",
@@ -5571,13 +5816,13 @@
   },
   "4410": {
     "name": "fge",
-    "params": 3,
-    "signature": "fge, <destination_fp_register>, <fp_register_1>, <fp_register_2>"
+    "params": 2,
+    "signature": "fge, <fp_register_1>, <fp_register_2>"
   },
   "4411": {
     "name": "fle",
-    "params": 3,
-    "signature": "fle, <destination_fp_register>, <fp_register_1>, <fp_register_2>"
+    "params": 2,
+    "signature": "fle, <fp_register_1>, <fp_register_2>"
   },
   "4412": {
     "name": "fsub",
@@ -5814,10 +6059,40 @@
     "params": 2,
     "signature": "scene_set_region_detail, <scene_no>, <value>"
   },
+  "4517": {
+    "name": "scene_set_region_variant",
+    "params": 2,
+    "signature": "scene_set_region_variant, <scene_no>, <value>"
+  },
+  "4518": {
+    "name": "scene_set_height_fog",
+    "params": 3,
+    "signature": "scene_set_height_fog, <base_height_fixed_point>, <falloff_fixed_point>, <strength_fixed_point>"
+  },
+  "4519": {
+    "name": "scene_set_water_waves",
+    "params": 3,
+    "signature": "scene_set_water_waves, <height_fixed_point>, <length_fixed_point>, <speed_fixed_point>"
+  },
   "452": {
     "name": "team_get_bot_death_count",
     "params": 2,
     "signature": "team_get_bot_death_count, <destination>, <team_id>"
+  },
+  "4520": {
+    "name": "scene_set_flora_wind",
+    "params": 3,
+    "signature": "scene_set_flora_wind, <strength_fixed_point>, <gust_size_fixed_point>, <speed_fixed_point>"
+  },
+  "4521": {
+    "name": "scene_rebake_sky_cube",
+    "params": 0,
+    "signature": "scene_rebake_sky_cube"
+  },
+  "4522": {
+    "name": "scene_set_weather_direction",
+    "params": 1,
+    "signature": "scene_set_weather_direction, <angle>"
   },
   "453": {
     "name": "team_set_bot_death_count",
@@ -5894,6 +6169,21 @@
     "params": 1,
     "signature": "edit_mode_set_enabled, <value>"
   },
+  "4607": {
+    "name": "edit_mode_in_edit_objects_mode",
+    "params": 0,
+    "signature": "edit_mode_in_edit_objects_mode"
+  },
+  "4608": {
+    "name": "edit_mode_get_mode",
+    "params": 1,
+    "signature": "edit_mode_get_mode, <destination>"
+  },
+  "4609": {
+    "name": "edit_mode_window_open",
+    "params": 0,
+    "signature": "edit_mode_window_open"
+  },
   "461": {
     "name": "player_item_slot_is_picked_up",
     "params": 2,
@@ -5933,6 +6223,21 @@
     "name": "update_material",
     "params": 2,
     "signature": "update_material, <material_name>, <new_material_name>"
+  },
+  "4701": {
+    "name": "reload_item_kinds",
+    "params": 2,
+    "signature": "reload_item_kinds, [<change_file>], [<file_name>]"
+  },
+  "4702": {
+    "name": "reload_troops",
+    "params": 2,
+    "signature": "reload_troops, [<change_file>], [<file_name>]"
+  },
+  "4703": {
+    "name": "reload_parties",
+    "params": 2,
+    "signature": "reload_parties, [<change_file>], [<file_name>]"
   },
   "473": {
     "name": "server_add_message_to_log",
@@ -6056,18 +6361,28 @@
   },
   "4903": {
     "name": "overlay_get_scroll_pos",
-    "params": 2,
-    "signature": "overlay_get_scroll_pos, <destination_fixed_point>, <overlay_no>"
+    "params": 3,
+    "signature": "overlay_get_scroll_pos, <destination_fixed_point>, <overlay_no>, [<horizontal>]"
   },
   "4904": {
     "name": "overlay_set_scroll_pos",
-    "params": 2,
-    "signature": "overlay_set_scroll_pos, <overlay_no>, <value_fixed_point>"
+    "params": 3,
+    "signature": "overlay_set_scroll_pos, <overlay_no>, <value_fixed_point>, [<horizontal>]"
   },
   "4905": {
     "name": "overlay_enable",
     "params": 2,
     "signature": "overlay_enable, <overlay_no>, <enable_or_disable>"
+  },
+  "4906": {
+    "name": "overlay_item_set_text",
+    "params": 3,
+    "signature": "overlay_item_set_text, <overlay_no>, <item_no>, <text>"
+  },
+  "4907": {
+    "name": "start_conversation_presentation",
+    "params": 1,
+    "signature": "start_conversation_presentation, <presentation_no>"
   },
   "491": {
     "name": "server_set_max_num_players",
@@ -6351,8 +6666,8 @@
   },
   "5111": {
     "name": "lua_get_type",
-    "params": 1,
-    "signature": "lua_get_type, <destination>"
+    "params": 2,
+    "signature": "lua_get_type, <destination>, <index>"
   },
   "5112": {
     "name": "lua_call",
@@ -6364,6 +6679,11 @@
     "params": 3,
     "signature": "lua_triggerCallback, <reference>, <triggerPart>, [<context>]"
   },
+  "5114": {
+    "name": "lua_test",
+    "params": 1,
+    "signature": "lua_test, <index>"
+  },
   "520": {
     "name": "troop_get_slot",
     "params": 3,
@@ -6373,6 +6693,16 @@
     "name": "skin_set_blood_color",
     "params": 2,
     "signature": "skin_set_blood_color, <skin_no>, <color>"
+  },
+  "5201": {
+    "name": "skeleton_model_set_bone_body_section",
+    "params": 3,
+    "signature": "skeleton_model_set_bone_body_section, <skeleton_model_name>, <bone_no>, <body_section>"
+  },
+  "5202": {
+    "name": "skeleton_model_clean_body_sections",
+    "params": 1,
+    "signature": "skeleton_model_clean_body_sections, <skeleton_model_name>"
   },
   "521": {
     "name": "party_get_slot",
@@ -6644,7 +6974,7 @@
   "65": {
     "name": "game_key_get_mapped_key_name",
     "params": 3,
-    "signature": "game_key_get_mapped_key_name, <string_register>, <game_key>, [<alternative>]"
+    "signature": "game_key_get_mapped_key_name, <string_register>, <game_key_no>, [<alternative>]"
   },
   "7": {
     "name": "try_for_range_backwards",
@@ -6654,7 +6984,7 @@
   "70": {
     "name": "key_is_down",
     "params": 2,
-    "signature": "key_is_down, <key_code>, [<bypass_console_check>]"
+    "signature": "key_is_down, <key>, [<bypass_console_check>]"
   },
   "700": {
     "name": "copy_position",
@@ -6684,7 +7014,7 @@
   "71": {
     "name": "key_clicked",
     "params": 2,
-    "signature": "key_clicked, <key_code>, [<bypass_console_check>]"
+    "signature": "key_clicked, <key>, [<bypass_console_check>]"
   },
   "710": {
     "name": "get_distance_between_positions",
@@ -6739,7 +7069,7 @@
   "72": {
     "name": "game_key_is_down",
     "params": 2,
-    "signature": "game_key_is_down, <game_key_code>, [<bypass_console_check>]"
+    "signature": "game_key_is_down, <game_key_no>, [<bypass_console_check>]"
   },
   "720": {
     "name": "position_move_x",
@@ -6794,7 +7124,7 @@
   "73": {
     "name": "game_key_clicked",
     "params": 2,
-    "signature": "game_key_clicked, <game_key_code>, [<bypass_console_check>]"
+    "signature": "game_key_clicked, <game_key_no>, [<bypass_console_check>]"
   },
   "730": {
     "name": "position_set_y",
@@ -6938,8 +7268,8 @@
   },
   "902": {
     "name": "presentation_set_duration",
-    "params": 1,
-    "signature": "presentation_set_duration, <duration-in-1/100-seconds>"
+    "params": 2,
+    "signature": "presentation_set_duration, <duration-in-1/100-seconds>, [<presentation_id>]"
   },
   "903": {
     "name": "is_presentation_active",

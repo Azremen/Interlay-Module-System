@@ -16,4 +16,9 @@ def allocate_slots(requested: Dict[str, Optional[int]]) -> List[str]:
     vacancies = (i for i, key in enumerate(slots) if key is None)
     for key, index in zip(unassigned, vacancies):
         slots[index] = key
-    return slots
+    result: List[str] = []
+    for slot in slots:
+        if slot is None:
+            raise RuntimeError("Failed to allocate all slots")
+        result.append(slot)
+    return result

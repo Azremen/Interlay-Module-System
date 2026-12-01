@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 from src.compiler.module import export_module
-from src.compiler.source import ProjectCompiler
+from src.compiler.source import ProjectCompiler, g
 from src.decompiler.module import ModuleDecompiler
 from src.decompiler.symbols import ModuleLookup
 from src.ir0 import ModuleDocument
@@ -151,7 +151,6 @@ class VariableTests(unittest.TestCase):
                 ProjectCompiler(str(OPCODES)).compile_directory(Path(str(scripts)).parent, Path(str(root / 'ir0/scripts.json')).parent, scripts_filename=Path(str(root / 'ir0/scripts.json')).name)
             for path, content in previous.items():
                 self.assertEqual(path.read_bytes(), content)
-            from interlay.vars import g
             self.assertIsNone(g._table)
             source.write_text(valid + '        assign(g.success, 1)\n')
             self.build(scripts, root / 'ir0', root / 'output')
