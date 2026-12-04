@@ -60,6 +60,62 @@ class NativeCompatibilityTests(unittest.TestCase):
                              [('string', 0, 'same'), ('string', 1, 'same'),
                               ('quick_string', 0, 'same'), ('quick_string', 1, 'same')])
 
+    def test_repeated_scene_identifiers_roundtrip_with_passage_references(self):
+        def scene(name, passages=()):
+            return (f'scn_{name} Scene_{name} 256 none none 0.000000 0.000000 100.000000 100.000000 '
+                    f'-100.000000 0x0\n{len(passages)} {" ".join(passages)}\n0\nouter_terrain_plain\n')
+        tables = {
+            'scripts.txt': b'scriptsfile version 1\n0\n',
+            'strings.txt': b'stringsfile version 1\n0\n',
+            'quick_strings.txt': b'0\n',
+            'scenes.txt': ('scenesfile version 1\n4\n' + scene('same') + scene('same', ('1', '100000'))
+                           + scene('same_record') + scene('other', ('2',))).encode(),
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'input').mkdir()
+            for name, content in tables.items():
+                (root / 'input' / name).write_bytes(content)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ModuleDecompiler(str(root / 'input')).decompile(str(root / 'imported'))
+                export_module(str(root / 'imported'), str(root / 'direct'))
+                transpile_module(root / 'imported', root / 'src')
+                ProjectCompiler().compile_directory(root / 'src', root / 'fresh')
+                export_module(str(root / 'fresh'), str(root / 'output'))
+            for directory in ('direct', 'output'):
+                self.assertEqual((root / directory / 'scenes.txt').read_bytes().split(),
+                                 tables['scenes.txt'].split(), directory)
+            records = json.loads((root / 'fresh/scenes.json').read_text())['records']
+            self.assertEqual([r['name'] for r in records],
+                             ['same', 'same_record', 'same_record_record', 'other'])
+            self.assertEqual(records[1]['identifier'], 'same')
+            self.assertEqual(records[2]['identifier'], 'same_record')
+            self.assertNotIn('identifier', records[0])
+            self.assertEqual(records[1]['passages'][0], {'type': 'scene', 'id': 'same_record'})
+            self.assertEqual(records[3]['passages'][0], {'type': 'scene', 'id': 'same_record_record'})
+
+    def test_uncataloged_opcodes_roundtrip_by_numeric_name(self):
+        tables = {
+            'scripts.txt': b'scriptsfile version 1\n1\nmain -1\n2 6000 1 0 6001 2 1 2\n',
+            'strings.txt': b'stringsfile version 1\n0\n',
+            'quick_strings.txt': b'0\n',
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'input').mkdir()
+            for name, content in tables.items():
+                (root / 'input' / name).write_bytes(content)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ModuleDecompiler(str(root / 'input')).decompile(str(root / 'imported'))
+                transpile_module(root / 'imported', root / 'src')
+                ProjectCompiler().compile_directory(root / 'src', root / 'fresh')
+                export_module(str(root / 'fresh'), str(root / 'output'))
+            script = (root / 'src/scripts/main.py').read_text()
+            self.assertIn('op_6000(', script)
+            self.assertIn('op_6001(', script)
+            self.assertEqual((root / 'output/scripts.txt').read_bytes().split(),
+                             tables['scripts.txt'].split())
+
     def test_pinned_text_declarations_reference_their_own_numeric_slots(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

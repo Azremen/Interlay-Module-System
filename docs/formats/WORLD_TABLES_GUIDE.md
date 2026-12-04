@@ -150,8 +150,12 @@ class courtyard(Scene):
 Other fields are `display_name`, `mesh`, and `body`. Passage `''` writes zero;
 `'exit'` writes 100000. Known non-sentinel passages and chest troops become named
 references. Unknown raw indices remain usable. Scene references use tag 10;
-TXT adds `scn_`. This pipeline handles metadata; SceneObj binaries and referenced
-assets remain external files, with no scene geometry synthesized.
+TXT adds `scn_`. Some modules repeat scene TXT identifiers; each numeric scene
+keeps a unique logical source name (`_record` suffixes), and the repeated
+exported identifier is retained in the optional `Scene.identifier` field
+(without `scn_`), matching the item identifier mechanism. This pipeline handles
+metadata; SceneObj binaries and referenced assets remain external files, with
+no scene geometry synthesized.
 
 ## Particle systems
 

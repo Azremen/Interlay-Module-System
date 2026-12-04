@@ -1,6 +1,7 @@
 """Record operation blocks for scripts, triggers, and future owning records."""
 
 import json
+import re
 from pathlib import Path
 import sys
 
@@ -37,10 +38,15 @@ class OperationRecorder:
             operations = []
             for recorded in context.operations:
                 opcode_name = recorded['opcode_name']
-                if opcode_name not in self.name_to_id:
-                    raise ValueError(f'Unknown opcode name {opcode_name!r}')
+                opcode = self.name_to_id.get(opcode_name)
+                if opcode is None:
+                    # Catalog-independent operations keep their numeric opcode.
+                    match = re.fullmatch(r'op_(\d+)', opcode_name)
+                    if match is None:
+                        raise ValueError(f'Unknown opcode name {opcode_name!r}')
+                    opcode = int(match.group(1))
                 operations.append(Operation(
-                    opcode=self.name_to_id[opcode_name],
+                    opcode=opcode,
                     flags=[flag for flag in ('neg', 'this_or_next') if flag in recorded['flags']],
                     params=[Param.from_dict(param) for param in recorded['params']],
                 ))

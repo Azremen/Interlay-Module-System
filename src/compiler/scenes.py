@@ -8,6 +8,8 @@ from src.ir0 import ModuleDocument, encode_text_value
 
 def validate_record(record):
     token(record['name'], 'scene name')
+    if 'identifier' in record:
+        token(record['identifier'], 'scene TXT identifier')
     inline_text(record['display_name'], 'scene display name')
     integer(record['flags'], 'scene flags')
     for field in ('mesh', 'body', 'terrain_code', 'outer_terrain'):
@@ -28,13 +30,16 @@ def compile_source(definitions, recorder, texts, maps, previous=None, modules=()
         cls = definitions[base['name']]
         if not isinstance(cls.passages, (list, tuple)) or not isinstance(cls.chest_troops, (list, tuple)):
             raise ValueError('Scene passages and chest troops must be ordered lists')
-        record = {**base, 'display_name': cls.display_name if cls.display_name is not None else base['name'],
-                  'flags': cls.flags, 'mesh': cls.mesh, 'body': cls.body,
-                  'min_pos': numeric_vector(cls.min_pos, 2, 'minimum position'),
-                  'max_pos': numeric_vector(cls.max_pos, 2, 'maximum position'),
-                  'water_level': numeric_token(cls.water_level, 'water level'), 'terrain_code': cls.terrain_code,
-                  'passages': [reference(100000 if v == 'exit' else 0 if v == '' else v, 'scene', True) for v in cls.passages],
-                  'chest_troops': [reference(v, 'troop', True) for v in cls.chest_troops], 'outer_terrain': cls.outer_terrain}
+        record = dict(base)
+        if cls.identifier is not None:
+            record['identifier'] = cls.identifier
+        record.update(display_name=cls.display_name if cls.display_name is not None else base['name'],
+                  flags=cls.flags, mesh=cls.mesh, body=cls.body,
+                  min_pos=numeric_vector(cls.min_pos, 2, 'minimum position'),
+                  max_pos=numeric_vector(cls.max_pos, 2, 'maximum position'),
+                  water_level=numeric_token(cls.water_level, 'water level'), terrain_code=cls.terrain_code,
+                  passages=[reference(100000 if v == 'exit' else 0 if v == '' else v, 'scene', True) for v in cls.passages],
+                  chest_troops=[reference(v, 'troop', True) for v in cls.chest_troops], outer_terrain=cls.outer_terrain)
         validate_record(record)
         records.append(record)
     return ModuleDocument('scenes', 'scenes.txt', 1, 'scenesfile version 1', records,
@@ -64,7 +69,7 @@ class ScenesCompiler:
         lines = ['scenesfile version 1', str(len(records))]
         for record in records:
             validate_record(record)
-            lines.append(' '.join(['scn_' + record['name'], encode_text_value(record['display_name']), str(record['flags']),
+            lines.append(' '.join(['scn_' + record.get('identifier', record['name']), encode_text_value(record['display_name']), str(record['flags']),
                 record['mesh'], record['body'], *(numeric_token(v, 'scene position') for f in ('min_pos', 'max_pos') for v in record[f]),
                 numeric_token(record['water_level'], 'water level'), record['terrain_code']]))
             for field, kind in (('passages', 'scene'), ('chest_troops', 'troop')):

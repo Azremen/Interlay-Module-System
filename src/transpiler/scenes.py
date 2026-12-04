@@ -15,6 +15,8 @@ class ScenesTranspiler(AlphabeticalTranspiler):
     validate_record = staticmethod(validate_record)
 
     def format_fields(self, record, symbol, used, attributes):
+        if 'identifier' in record:
+            attributes['identifier'] = repr(record['identifier'])
         attributes['display_name'] = repr(record['display_name'])
         attributes['flags'], imports = header_number(record['flags'], header, ('sf_',))
         for field in ('mesh', 'body', 'water_level', 'terrain_code', 'outer_terrain'):

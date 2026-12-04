@@ -79,6 +79,23 @@ def generate_ops(opcodes_path: str, output_path: str) -> None:
         lines.append(f"    record_op('{name}', *args)")
         lines.append('')
     
+    # Fallback for operations absent from the catalog (preserved numerically).
+    lines.extend([
+        '',
+        'import re as _re',
+        '',
+        '',
+        'def __getattr__(name):',
+        '    """Record operations absent from the catalog by their numeric op_<code> name."""',
+        "    if _re.fullmatch(r'op_\\d+', name):",
+        '        def operation(*args) -> None:',
+        '            record_op(name, *args)',
+        '        operation.__name__ = name',
+        '        return operation',
+        "    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')",
+        '',
+    ])
+    
     # Write output
     with open(output_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))

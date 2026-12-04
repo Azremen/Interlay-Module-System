@@ -16,7 +16,8 @@ def read_record(record, logical, tokens, count, block, parse_operations):
 
 def parse_document(content):
     return parse_table(content, kind='scenes', filename='scenes.txt', header='scenesfile', prefix='scn_', version=1,
-                       read_record=read_record, validate=validate_record, parse_operations=skip_operations)
+                       read_record=read_record, validate=validate_record, parse_operations=skip_operations,
+                       repeated_names=True, repeat_suffix='_record', identifier_field='identifier')
 
 
 def scan_ids(content):

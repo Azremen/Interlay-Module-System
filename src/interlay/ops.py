@@ -6021,3 +6021,16 @@ def skeleton_model_set_bone_body_section(*args) -> None:
 def skeleton_model_clean_body_sections(*args) -> None:
     """skeleton_model_clean_body_sections, skeleton_model_name"""
     record_op('skeleton_model_clean_body_sections', *args)
+
+
+import re as _re
+
+
+def __getattr__(name):
+    """Record operations absent from the catalog by their numeric op_<code> name."""
+    if _re.fullmatch(r'op_\d+', name):
+        def operation(*args) -> None:
+            record_op(name, *args)
+        operation.__name__ = name
+        return operation
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')

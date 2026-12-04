@@ -61,6 +61,8 @@ the Native example preserves those as snapshot-only inputs.
 - PK reconstruction preserves every token across all 31 supported TXT outputs, including fresh source builds.
 - Native reconstruction preserves all 920,229 byte tokens across the same 31 outputs, including a fresh source build.
 - Native regressions cover legacy bytes, repeated localization/item identifiers, and `jump_to_scene`.
+- Module-independent regressions cover repeated scene identifiers with passage references, and
+  uncataloged opcodes preserved numerically through `op_<code>` source names.
 - All 92 tests pass; nonempty fixtures cover empty PK tables and invalid-build recovery.
 - Grouped generated files consolidate module-level imports.
 - All three isolated examples rebuild. Gameplay has not been tested.

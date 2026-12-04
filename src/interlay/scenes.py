@@ -4,6 +4,7 @@ from .owners import EntityDefinition
 
 
 class Scene(EntityDefinition):
+    identifier = None
     display_name = None
     flags = 0
     mesh = 'none'
